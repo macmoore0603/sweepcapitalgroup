@@ -22,6 +22,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/playbook", changefreq: "monthly", priority: "0.9" },
           { path: "/call", changefreq: "monthly", priority: "0.7" },
           { path: "/checklist", changefreq: "monthly", priority: "0.8" },
+          { path: "/orb-checklist", changefreq: "monthly", priority: "0.8" },
           { path: "/learn", changefreq: "weekly", priority: "0.8" },
           ...LEARN_ARTICLES.map((a) => ({
             path: `/learn/${a.slug}`,
