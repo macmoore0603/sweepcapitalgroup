@@ -16,10 +16,12 @@ import { Route as AgentRouteImport } from './routes/agent'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as CallRouteImport } from './routes/call'
 import { Route as ChecklistRouteImport } from './routes/checklist'
+import { Route as EdgeRouteImport } from './routes/edge'
 import { Route as LeadershipRouteImport } from './routes/leadership'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as MentorshipRouteImport } from './routes/mentorship'
+import { Route as OrbChecklistRouteImport } from './routes/orb-checklist'
 import { Route as PlaybookRouteImport } from './routes/playbook'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReferRouteImport } from './routes/refer'
@@ -96,6 +98,11 @@ const ChecklistRoute = ChecklistRouteImport.update({
   path: '/checklist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EdgeRoute = EdgeRouteImport.update({
+  id: '/edge',
+  path: '/edge',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LeadershipRoute = LeadershipRouteImport.update({
   id: '/leadership',
   path: '/leadership',
@@ -114,6 +121,11 @@ const McpRoute = McpRouteImport.update({
 const MentorshipRoute = MentorshipRouteImport.update({
   id: '/mentorship',
   path: '/mentorship',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrbChecklistRoute = OrbChecklistRouteImport.update({
+  id: '/orb-checklist',
+  path: '/orb-checklist',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlaybookRoute = PlaybookRouteImport.update({
@@ -344,10 +356,12 @@ export interface FileRoutesByFullPath {
   '/book': typeof BookRoute
   '/call': typeof CallRoute
   '/checklist': typeof ChecklistRoute
+  '/edge': typeof EdgeRoute
   '/leadership': typeof LeadershipRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/mentorship': typeof MentorshipRoute
+  '/orb-checklist': typeof OrbChecklistRoute
   '/playbook': typeof PlaybookRoute
   '/privacy': typeof PrivacyRoute
   '/refer': typeof ReferRoute
@@ -397,10 +411,12 @@ export interface FileRoutesByTo {
   '/book': typeof BookRoute
   '/call': typeof CallRoute
   '/checklist': typeof ChecklistRoute
+  '/edge': typeof EdgeRoute
   '/leadership': typeof LeadershipRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/mentorship': typeof MentorshipRoute
+  '/orb-checklist': typeof OrbChecklistRoute
   '/playbook': typeof PlaybookRoute
   '/privacy': typeof PrivacyRoute
   '/refer': typeof ReferRoute
@@ -451,10 +467,12 @@ export interface FileRoutesById {
   '/book': typeof BookRoute
   '/call': typeof CallRoute
   '/checklist': typeof ChecklistRoute
+  '/edge': typeof EdgeRoute
   '/leadership': typeof LeadershipRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
   '/mentorship': typeof MentorshipRoute
+  '/orb-checklist': typeof OrbChecklistRoute
   '/playbook': typeof PlaybookRoute
   '/privacy': typeof PrivacyRoute
   '/refer': typeof ReferRoute
@@ -506,10 +524,12 @@ export interface FileRouteTypes {
     | '/book'
     | '/call'
     | '/checklist'
+    | '/edge'
     | '/leadership'
     | '/login'
     | '/mcp'
     | '/mentorship'
+    | '/orb-checklist'
     | '/playbook'
     | '/privacy'
     | '/refer'
@@ -559,10 +579,12 @@ export interface FileRouteTypes {
     | '/book'
     | '/call'
     | '/checklist'
+    | '/edge'
     | '/leadership'
     | '/login'
     | '/mcp'
     | '/mentorship'
+    | '/orb-checklist'
     | '/playbook'
     | '/privacy'
     | '/refer'
@@ -612,10 +634,12 @@ export interface FileRouteTypes {
     | '/book'
     | '/call'
     | '/checklist'
+    | '/edge'
     | '/leadership'
     | '/login'
     | '/mcp'
     | '/mentorship'
+    | '/orb-checklist'
     | '/playbook'
     | '/privacy'
     | '/refer'
@@ -666,10 +690,12 @@ export interface RootRouteChildren {
   BookRoute: typeof BookRoute
   CallRoute: typeof CallRoute
   ChecklistRoute: typeof ChecklistRoute
+  EdgeRoute: typeof EdgeRoute
   LeadershipRoute: typeof LeadershipRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
   MentorshipRoute: typeof MentorshipRoute
+  OrbChecklistRoute: typeof OrbChecklistRoute
   PlaybookRoute: typeof PlaybookRoute
   PrivacyRoute: typeof PrivacyRoute
   ReferRoute: typeof ReferRoute
@@ -763,6 +789,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChecklistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/edge': {
+      id: '/edge'
+      path: '/edge'
+      fullPath: '/edge'
+      preLoaderRoute: typeof EdgeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/leadership': {
       id: '/leadership'
       path: '/leadership'
@@ -789,6 +822,13 @@ declare module '@tanstack/react-router' {
       path: '/mentorship'
       fullPath: '/mentorship'
       preLoaderRoute: typeof MentorshipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orb-checklist': {
+      id: '/orb-checklist'
+      path: '/orb-checklist'
+      fullPath: '/orb-checklist'
+      preLoaderRoute: typeof OrbChecklistRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/playbook': {
@@ -1082,10 +1122,12 @@ const rootRouteChildren: RootRouteChildren = {
   BookRoute: BookRoute,
   CallRoute: CallRoute,
   ChecklistRoute: ChecklistRoute,
+  EdgeRoute: EdgeRoute,
   LeadershipRoute: LeadershipRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
   MentorshipRoute: MentorshipRoute,
+  OrbChecklistRoute: OrbChecklistRoute,
   PlaybookRoute: PlaybookRoute,
   PrivacyRoute: PrivacyRoute,
   ReferRoute: ReferRoute,
