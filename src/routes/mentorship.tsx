@@ -38,6 +38,63 @@ export const Route = createFileRoute("/mentorship")({
       },
     ],
     links: [{ rel: "canonical", href: "https://sweepcapitalgroup.com/mentorship" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              item: {
+                "@type": "Course",
+                name: "The Course",
+                description:
+                  "Self-paced futures trading education from Sweep Capital Group covering Session Sweep, the 5–15 Gap, and Power of 3. Education, not financial advice.",
+                url: "https://sweepcapitalgroup.com/mentorship",
+                provider: {
+                  "@type": "Organization",
+                  name: "Sweep Capital Group",
+                  url: "https://sweepcapitalgroup.com",
+                },
+                offers: {
+                  "@type": "Offer",
+                  price: "1000",
+                  priceCurrency: "USD",
+                  availability: "https://schema.org/InStock",
+                  url: "https://sweepcapitalgroup.com/mentorship",
+                },
+              },
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              item: {
+                "@type": "Course",
+                name: "Course + Coaching",
+                description:
+                  "The Course plus 1:1 walkthroughs and trade reviews during an agreed coaching window. Education, not financial advice.",
+                url: "https://sweepcapitalgroup.com/mentorship",
+                provider: {
+                  "@type": "Organization",
+                  name: "Sweep Capital Group",
+                  url: "https://sweepcapitalgroup.com",
+                },
+                offers: {
+                  "@type": "Offer",
+                  price: "1500",
+                  priceCurrency: "USD",
+                  availability: "https://schema.org/InStock",
+                  url: "https://sweepcapitalgroup.com/mentorship",
+                },
+              },
+            },
+          ],
+        }),
+      },
+    ],
   }),
   component: MentorshipPage,
 });

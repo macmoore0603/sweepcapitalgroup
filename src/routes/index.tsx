@@ -52,7 +52,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Learn the Session Sweep, 5–15 Gap and Power of 3 models. One-time payment futures education from Sweep Capital Group: The Course ($1,000) or Course + Coaching ($1,500).",
+          "Learn the Session Sweep, 5–15 Gap and Power of 3. One-time futures education: The Course ($1,000) or Course + Coaching ($1,500).",
       },
       { property: "og:title", content: "Sweep Capital Group — Futures Trading Mentorship" },
       {

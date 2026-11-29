@@ -11,6 +11,7 @@ export const Route = createFileRoute("/about")({
         content:
           "Sweep Capital Group is a private trading mentorship based in Johns Creek, Georgia, owned and led by founder Mac Moore.",
       },
+      { property: "og:url", content: "https://sweepcapitalgroup.com/about" },
       { property: "og:title", content: "About — Sweep Capital Group" },
       {
         property: "og:description",
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/about")({
           "Based in Johns Creek, Georgia. Founded and owned by Mac Moore. Futures trading education built around a written, risk-first process.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://sweepcapitalgroup.com/about" }],
   }),
   component: AboutPage,
 });
