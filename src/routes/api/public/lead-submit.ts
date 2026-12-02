@@ -15,6 +15,7 @@ const optionalStr = (max: number) =>
 const submitSchema = z.object({
   full_name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(255),
+  phone: optionalStr(40),
   tier: z.string().trim().min(1).max(120),
   notes: z.string().trim().max(2000).optional(),
   utm_source: optionalStr(255),
@@ -28,6 +29,8 @@ const submitSchema = z.object({
   ref: optionalStr(40),
 })
 
+type LeadPayload = z.infer<typeof submitSchema>
+
 function generateReferralCode(name: string): string {
   const clean = name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8)
   const suffix = Math.random().toString(36).slice(2, 6)
@@ -40,16 +43,46 @@ function generateToken(): string {
   return Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+/** POST the lead to the free Google Sheet backup. No-ops if env vars are missing. Never logs the secret. */
+async function backupLead(payload: LeadPayload & { supabase_ok: boolean }): Promise<boolean> {
+  const url = process.env.LEADS_BACKUP_URL
+  const secret = process.env.LEADS_BACKUP_SECRET
+  if (!url || !secret) return false
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        timestamp: new Date().toISOString(),
+        full_name: payload.full_name,
+        email: payload.email,
+        phone: payload.phone ?? '',
+        tier: payload.tier,
+        source: payload.source ?? '',
+        utm_source: payload.utm_source ?? '',
+        utm_medium: payload.utm_medium ?? '',
+        utm_campaign: payload.utm_campaign ?? '',
+        utm_content: payload.utm_content ?? '',
+        referrer: payload.referrer ?? '',
+        landing_page: payload.landing_page ?? '',
+        ref: payload.ref ?? '',
+        supabase_ok: payload.supabase_ok,
+        secret,
+      }),
+    })
+    if (!res.ok) return false
+    const json = (await res.json().catch(() => null)) as { ok?: boolean } | null
+    return json?.ok === true
+  } catch {
+    console.error('Lead backup failed')
+    return false
+  }
+}
+
 export const Route = createFileRoute('/api/public/lead-submit')({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-        const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-        if (!supabaseUrl || !supabaseServiceKey) {
-          return Response.json({ error: 'Server configuration error' }, { status: 500 })
-        }
-
         let body: unknown
         try {
           body = await request.json()
@@ -70,44 +103,68 @@ export const Route = createFileRoute('/api/public/lead-submit')({
         } = parsed.data
         const normalizedEmail = email.toLowerCase()
 
-        const supabase: any = createClient(supabaseUrl, supabaseServiceKey)
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+        const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+        let insertedLead: { id: string; booking_token: string; referral_code: string } | null = null
+        let insertError: unknown = null
 
-        // 1. Build a unique referral code
-        let referralCode = generateReferralCode(full_name)
-        for (let i = 0; i < 5; i++) {
-          const { data: existing } = await supabase
-            .from('leads')
-            .select('referral_code')
-            .eq('referral_code', referralCode)
-            .maybeSingle()
-          if (!existing) break
-          referralCode = generateReferralCode(`${full_name}${i}`)
+        if (!supabaseUrl || !supabaseServiceKey) {
+          insertError = new Error('Server configuration error')
+          console.error('Lead insert skipped: missing Supabase config')
+        } else {
+          const supabase: any = createClient(supabaseUrl, supabaseServiceKey)
+          try {
+            // 1. Build a unique referral code
+            let referralCode = generateReferralCode(full_name)
+            for (let i = 0; i < 5; i++) {
+              const { data: existing } = await supabase
+                .from('leads')
+                .select('referral_code')
+                .eq('referral_code', referralCode)
+                .maybeSingle()
+              if (!existing) break
+              referralCode = generateReferralCode(`${full_name}${i}`)
+            }
+
+            // 2. Insert the lead and capture id + booking token + referral code
+            const result = await supabase
+              .from('leads')
+              .insert({
+                full_name,
+                email,
+                capital_size: tier,
+                notes: notes ?? null,
+                utm_source: utm_source ?? null,
+                utm_medium: utm_medium ?? null,
+                utm_campaign: utm_campaign ?? null,
+                utm_term: utm_term ?? null,
+                utm_content: utm_content ?? null,
+                referrer: referrer ?? null,
+                landing_page: landing_page ?? null,
+                referral_code: referralCode,
+                referred_by: ref ?? null,
+              })
+              .select('id, booking_token, referral_code')
+              .single()
+            insertedLead = result.data ?? null
+            insertError = result.error
+          } catch (err) {
+            insertError = err
+          }
         }
 
-        // 2. Insert the lead and capture id + booking token + referral code
-        const { data: insertedLead, error: insertError } = await supabase
-          .from('leads')
-          .insert({
-            full_name,
-            email,
-            capital_size: tier,
-            notes: notes ?? null,
-            utm_source: utm_source ?? null,
-            utm_medium: utm_medium ?? null,
-            utm_campaign: utm_campaign ?? null,
-            utm_term: utm_term ?? null,
-            utm_content: utm_content ?? null,
-            referrer: referrer ?? null,
-            landing_page: landing_page ?? null,
-            referral_code: referralCode,
-            referred_by: ref ?? null,
-          })
-          .select('id, booking_token, referral_code')
-          .single()
+        // Always attempt the Sheet backup (no-ops if LEADS_BACKUP_URL / SECRET are unset).
+        const backupOk = await backupLead({ ...parsed.data, supabase_ok: Boolean(insertedLead) && !insertError })
+
         if (insertError || !insertedLead) {
           console.error('Lead insert failed', { error: insertError })
+          if (backupOk) {
+            return Response.json({ success: true, email_sent: false, backed_up: true })
+          }
           return Response.json({ error: 'Submission failed' }, { status: 500 })
         }
+
+        const supabase: any = createClient(supabaseUrl!, supabaseServiceKey!)
 
         // Derive an absolute booking URL from the incoming request origin.
         const requestUrl = new URL(request.url)
