@@ -3,13 +3,14 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { LearnNav } from "@/components/LearnArticle";
+import { getAttribution } from "@/lib/attribution";
 
 const TITLE = "Free ORB Pre-Trade Checklist | Sweep Capital Group";
 const DESCRIPTION =
   "A free, one-page Opening Range Breakout pre-trade checklist: mark the range, wait for the sweep, confirm, define your stop, and size by risk. Education, not advice.";
 const URL = "https://sweepcapitalgroup.com/orb-checklist";
 const DISCLAIMER =
-  "Education only, not financial advice. Futures trading involves substantial risk of loss and isn't suitable for everyone. Past performance doesn't guarantee future results.";
+  "Education only, not financial advice. Futures trading involves substantial risk of loss and isn't suitable for everyone. You can lose more than your initial deposit. Past performance doesn't guarantee future results.";
 
 export const Route = createFileRoute("/orb-checklist")({
   head: () => ({
@@ -99,22 +100,6 @@ function checklistText() {
   return lines.join("\n");
 }
 
-/** Attribution captured from the current URL so leads can be scored by channel. */
-function utmPayload() {
-  if (typeof window === "undefined") return {};
-  const p = new URLSearchParams(window.location.search);
-  const pick = (k: string) => p.get(k) ?? undefined;
-  return {
-    utm_source: pick("utm_source"),
-    utm_medium: pick("utm_medium"),
-    utm_campaign: pick("utm_campaign") ?? "edge-checklist",
-    utm_term: pick("utm_term"),
-    utm_content: pick("utm_content"),
-    ref: pick("ref"),
-    referrer: document.referrer || undefined,
-    landing_page: window.location.href.slice(0, 2048),
-  };
-}
 
 const nameSchema = z.string().trim().min(2).max(120);
 const emailSchema = z.string().trim().email().max(255);
@@ -147,7 +132,7 @@ function OrbChecklistPage() {
           email: mail.data,
           tier: "ORB Checklist",
           source: "edge-checklist",
-          ...utmPayload(),
+          ...getAttribution({ defaultCampaign: "edge-checklist" }),
         }),
       });
       const json = await res.json();
@@ -282,6 +267,12 @@ function OrbChecklistPage() {
                 className="px-5 py-3 border border-accent text-accent font-extrabold text-[11px] uppercase tracking-widest hover:bg-accent hover:text-background transition-colors"
               >
                 See the mentorship
+              </Link>
+              <Link
+                to="/call"
+                className="px-5 py-3 border border-border font-extrabold text-[11px] uppercase tracking-widest hover:border-accent transition-colors"
+              >
+                Book a free 15-min call
               </Link>
               <a
                 href="/learn/opening-range-breakout-strategy"

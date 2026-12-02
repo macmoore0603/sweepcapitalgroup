@@ -1,7 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { toast } from "sonner";
-import { z } from "zod";
+import { OptInForm } from "@/components/OptInForm";
 import { LOGO_SMALL } from "@/lib/logo-small";
 const logo = LOGO_SMALL;
 
@@ -28,22 +26,6 @@ export const Route = createFileRoute("/playbook")({
   }),
 });
 
-/** Attribution captured from the current URL so the agent can score channels. */
-function utmPayload() {
-  if (typeof window === "undefined") return {};
-  const p = new URLSearchParams(window.location.search);
-  const pick = (k: string) => p.get(k) ?? undefined;
-  return {
-    utm_source: pick("utm_source"),
-    utm_medium: pick("utm_medium"),
-    utm_campaign: pick("utm_campaign"),
-    utm_term: pick("utm_term"),
-    utm_content: pick("utm_content"),
-    referrer: document.referrer || undefined,
-    landing_page: window.location.href.slice(0, 2048),
-  };
-}
-
 const PARTS = [
   {
     n: "01",
@@ -63,41 +45,6 @@ const PARTS = [
 ];
 
 function PlaybookPage() {
-  const [email, setEmail] = useState("");
-  const [sending, setSending] = useState(false);
-  const [done, setDone] = useState(false);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsed = z.string().trim().email().max(255).safeParse(email);
-    if (!parsed.success) {
-      toast.error("Enter a valid email");
-      return;
-    }
-    setSending(true);
-    try {
-      const res = await fetch("/api/public/lead-submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          full_name: parsed.data.split("@")[0]?.slice(0, 100) || "Trader",
-          email: parsed.data,
-          tier: "Free Playbook",
-          source: "playbook-landing",
-          ...utmPayload(),
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json?.success) throw new Error();
-      setDone(true);
-      toast.success("Sent. Check your inbox for the playbook.");
-    } catch {
-      toast.error("Something went wrong. Try again.");
-    } finally {
-      setSending(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-background text-foreground font-sans selection:bg-accent selection:text-background">
       <nav className="flex items-center justify-between px-6 md:px-10 py-5 border-b border-border">
@@ -132,34 +79,10 @@ function PlaybookPage() {
             entire framework, written out in full — free, no call required.
           </p>
 
-          {done ? (
-            <p className="font-mono text-xs uppercase tracking-widest text-accent">
-              On its way — check your inbox.
-            </p>
-          ) : (
-            <form onSubmit={submit} className="flex flex-col sm:flex-row gap-4 pt-2">
-              <input
-                required
-                type="email"
-                value={email}
-                onChange={(ev) => setEmail(ev.target.value)}
-                maxLength={255}
-                placeholder="you@email.com"
-                aria-label="Email address for the free playbook"
-                className="flex-1 bg-transparent border-b border-border py-4 focus:outline-none focus:border-accent text-lg placeholder:text-muted-foreground/40"
-              />
-              <button
-                type="submit"
-                disabled={sending}
-                className="px-8 py-4 bg-foreground text-background font-extrabold uppercase tracking-[0.2em] text-xs hover:bg-accent transition-colors duration-500 disabled:opacity-50"
-              >
-                {sending ? "Sending…" : "Send it"}
-              </button>
-            </form>
-          )}
+          <OptInForm placement="playbook-page" openHref="#inside" openLabel="Read the playbook now" />
         </header>
 
-        <section className="space-y-10">
+        <section id="inside" className="space-y-10 scroll-mt-24">
           <h2 className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
             What's inside
           </h2>
@@ -189,8 +112,8 @@ function PlaybookPage() {
         </section>
 
         <p className="text-xs text-muted-foreground/60 leading-relaxed">
-          Educational content only. Trading involves substantial risk of loss and is not suitable
-          for everyone.
+          Educational content only. Trading involves substantial risk of loss, you can lose more than your
+          initial deposit, and it is not suitable for everyone.
         </p>
       </main>
     </div>
