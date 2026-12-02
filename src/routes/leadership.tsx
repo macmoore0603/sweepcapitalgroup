@@ -41,11 +41,11 @@ const LEADERS: Leader[] = [
     location: "Johns Creek, Georgia",
     image: macMoore,
     bio: [
-      "Three years on the desk taught Mac one lesson worth repeating: the market does not reward intelligence — it rewards discipline. He founded Sweep Capital Group in Johns Creek to compress that lesson into a deliberate, repeatable framework for the traders he chooses to mentor.",
-      "Every mentee is selected personally, briefed personally, and held personally accountable to the same standards Mac runs his own book against.",
+      "Mac founded Sweep Capital Group in Johns Creek to teach newer futures traders a written, repeatable process. His starting point is simple: the market does not reward intelligence — it rewards discipline.",
+      "Coaching members get personal walkthroughs and trade reviews during the coaching window, and work against the same written rules and risk limits taught in the course.",
     ],
     stats: [
-      { k: "3 YRS", v: "Trading Desks" },
+      { k: "3", v: "Core Setups" },
       { k: "2 Programs", v: "Course & Coaching" },
       { k: "Johns Creek", v: "Headquarters" },
     ],

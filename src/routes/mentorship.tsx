@@ -464,7 +464,8 @@ function RiskNote({ className = "" }: { className?: string }) {
   return (
     <p className={`text-xs text-muted-foreground text-pretty ${className}`}>
       Risk disclaimer: Trading futures involves substantial risk of loss and is not suitable for every investor.
-      This is education, not financial advice. Past performance does not guarantee future results.
+      You can lose more than your initial deposit. This is education, not financial advice. Past performance
+      does not guarantee future results.
     </p>
   );
 }
