@@ -22,6 +22,7 @@ import { template as outbound2 } from './outbound-2'
 import { template as outbound3 } from './outbound-3'
 import { template as opsNote } from './ops-note'
 import { template as playbookGuide } from './playbook-guide'
+import { template as magnetDelivery } from './magnet-delivery'
 import { template as referralReward } from './referral-reward'
 import { template as callReminder } from './call-reminder'
 import { template as bookingNudge } from './booking-nudge'
@@ -42,6 +43,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'outbound-3': outbound3,
   'ops-note': opsNote,
   'playbook-guide': playbookGuide,
+  'magnet-delivery': magnetDelivery,
   'referral-reward': referralReward,
 }
 

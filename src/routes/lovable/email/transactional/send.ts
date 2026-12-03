@@ -5,13 +5,15 @@ import { createFileRoute } from '@tanstack/react-router'
 import { TEMPLATES } from '@/lib/email-templates/registry'
 
 // Configuration baked in at scaffold time
-const SITE_NAME = "sweepcapitalgroup"
+const SITE_NAME = "Sweep Capital Group"
 // SENDER_DOMAIN is the verified sender subdomain FQDN (e.g., "notify.example.com").
 // It MUST match the subdomain delegated to Lovable's nameservers. NEVER use the root domain.
-const SENDER_DOMAIN = "notify.sweepcapitalgroup.com"
+// notify.sweepcapitalgroup.com has no DNS records (Lovable answers 403 no_matching_sender); use the
+// verified sender domain that src/lib/email/send.server.ts already sends through successfully.
+const SENDER_DOMAIN = "notify.lexusnexuscapital.com"
 // FROM_DOMAIN is the domain shown in the From: header (e.g., "example.com").
 // Can be the root domain when display_from_root is enabled — this is cosmetic only.
-const FROM_DOMAIN = "notify.sweepcapitalgroup.com"
+const FROM_DOMAIN = "notify.lexusnexuscapital.com"
 
 function redactEmail(email: string | null | undefined): string {
   if (!email) return '***'
