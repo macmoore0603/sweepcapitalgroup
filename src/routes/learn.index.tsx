@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LearnNav, LEARN_RISK_DISCLAIMER } from "@/components/LearnArticle";
 import { LEARN_ARTICLES, LEARN_BASE_URL } from "@/lib/learn-articles";
+import { OptInForm } from "@/components/OptInForm";
 
 const TITLE = "Learn Futures Trading: Free Guides | Sweep Capital Group";
 const DESCRIPTION =
@@ -45,6 +46,12 @@ function LearnIndexPage() {
             Free guides for newer futures traders. No signals and no profit promises: just the rules, the math, and a
             process you can write down and review.
           </p>
+          <div className="max-w-xl flex flex-col gap-3 pt-2">
+            <span className="font-mono text-[11px] uppercase tracking-widest text-foreground">
+              Start free: get the Session Sweep Playbook
+            </span>
+            <OptInForm placement="learn-index" buttonLabel="Send me the playbook" />
+          </div>
         </div>
       </header>
       <section className="px-6 md:px-10 py-16">
@@ -77,16 +84,22 @@ function LearnIndexPage() {
         </div>
         <div className="max-w-4xl mx-auto mt-12 flex flex-wrap gap-3">
           <Link
-            to="/mentorship"
+            to="/playbook"
             className="px-5 py-3 bg-foreground text-background font-extrabold text-[11px] uppercase tracking-widest hover:bg-accent transition-colors"
           >
-            See the Programs
+            Get the Free Playbook
           </Link>
           <Link
-            to="/playbook"
+            to="/call"
             className="px-5 py-3 border border-border font-extrabold text-[11px] uppercase tracking-widest hover:border-accent transition-colors"
           >
-            Get the Free Playbook
+            Book a free 15-min call
+          </Link>
+          <Link
+            to="/mentorship"
+            className="px-5 py-3 border border-border font-extrabold text-[11px] uppercase tracking-widest hover:border-accent transition-colors"
+          >
+            See the Programs
           </Link>
         </div>
         <p className="max-w-4xl mx-auto mt-12 text-xs text-muted-foreground text-pretty">{LEARN_RISK_DISCLAIMER}</p>

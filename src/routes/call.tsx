@@ -26,7 +26,11 @@ export const Route = createFileRoute("/call")({
       { name: "twitter:title", content: "Book a Free 15-Minute Call | Sweep Capital Group" },
       {
         property: "og:description",
-        content: "A free 15-minute call to see which Sweep Capital Group program, if any, fits you.",
+        content: "A free 15-minute call to see which Sweep Capital Group program, if any, fits you. Education, not advice. No obligation.",
+      },
+      {
+        name: "twitter:description",
+        content: "A free 15-minute call to see which Sweep Capital Group program, if any, fits you. Education, not advice. No obligation.",
       },
     ],
     links: [{ rel: "canonical", href: "https://sweepcapitalgroup.com/call" }],
@@ -105,7 +109,7 @@ function CallPage() {
               onChange={(e) => setFullName(e.target.value)}
               required
               autoComplete="name"
-              className="bg-transparent border-b border-border focus:border-accent outline-none py-2 text-foreground"
+              className="bg-transparent border-b border-border focus:border-accent outline-none py-3 text-lg text-foreground"
             />
           </label>
           <label className="flex flex-col gap-2">
@@ -116,7 +120,7 @@ function CallPage() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              className="bg-transparent border-b border-border focus:border-accent outline-none py-2 text-foreground"
+              className="bg-transparent border-b border-border focus:border-accent outline-none py-3 text-lg text-foreground"
             />
           </label>
           <label className="flex flex-col gap-2">
