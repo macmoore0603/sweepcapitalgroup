@@ -59,6 +59,19 @@ function LearnIndexPage() {
           </div>
           <span className="font-mono text-[11px] uppercase tracking-widest text-accent shrink-0">Get it →</span>
         </a>
+        <a
+          href="/risk-calculator"
+          className="max-w-4xl mx-auto mb-10 border border-accent/50 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-accent transition-colors"
+        >
+          <div className="flex flex-col gap-1">
+            <span className="font-mono text-accent text-[10px] uppercase tracking-[0.3em]">Free tool</span>
+            <span className="text-lg font-extrabold tracking-tight">Futures Position Size &amp; Risk Calculator</span>
+            <span className="text-sm text-muted-foreground">
+              MNQ, MES, NQ, ES: contracts allowed and how many full losses your drawdown can take.
+            </span>
+          </div>
+          <span className="font-mono text-[11px] uppercase tracking-widest text-accent shrink-0">Open it →</span>
+        </a>
         <div className="max-w-4xl mx-auto grid gap-6 md:grid-cols-2">
           {LEARN_ARTICLES.map((a) => (
             <a

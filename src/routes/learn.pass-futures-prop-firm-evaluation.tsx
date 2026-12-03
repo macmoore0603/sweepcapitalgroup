@@ -6,5 +6,5 @@ const article = getLearnArticle("pass-futures-prop-firm-evaluation");
 
 export const Route = createFileRoute("/learn/pass-futures-prop-firm-evaluation")({
   head: () => learnHead(article),
-  component: () => <LearnArticlePage article={article} />,
+  component: () => <LearnArticlePage article={article} runNumbersAfter={2} />,
 });
