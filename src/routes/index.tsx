@@ -20,7 +20,7 @@ import { SiteCopy } from "@/components/site-copy";
 const FAQS: { q: string; a: string }[] = [
   {
     q: "What exactly do I get with The Course ($1,000)?",
-    a: "Lifetime access to the full Sweep Capital Group course: Session Sweep, the 5–15 Gap, and Power of 3 — taught step by step with live chart breakdowns and the exact rules we trade.",
+    a: "Lifetime access to the full Sweep Capital Group course: Session Sweep, the 5–15 Gap, and Power of 3 — taught step by step with live chart breakdowns and the written rules of the Session Sweep process. Education, not a promise of results.",
   },
   {
     q: "Is this a one-time payment or a subscription?",
@@ -52,17 +52,23 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Learn the Session Sweep, 5–15 Gap and Power of 3. One-time futures education: The Course ($1,000) or Course + Coaching ($1,500).",
+          "Free Session Sweep playbook and written, risk-first futures education in Johns Creek, GA. The Course ($1,000) or Course + Coaching ($1,500), one-time. Education, not advice.",
       },
-      { property: "og:title", content: "Sweep Capital Group — Futures Trading Mentorship" },
+      { property: "og:title", content: "Sweep Capital Group — Futures Trading Education in Atlanta" },
       {
         property: "og:description",
         content:
-          "Session Sweep, the 5–15 Gap and Power of 3 — taught step by step. One-time payment, no subscriptions.",
+          "Start with the free Session Sweep playbook, or talk it through on a free 15-minute call. The Course and Course + Coaching are one-time. Education, not advice.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://sweepcapitalgroup.com/" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Sweep Capital Group — Futures Trading Education in Atlanta" },
+      {
+        name: "twitter:description",
+        content:
+          "Free Session Sweep playbook and a written, risk-first futures process. The Course ($1,000) or Course + Coaching ($1,500), one-time. Education, not advice.",
+      },
     ],
     links: [
       { rel: "canonical", href: "https://sweepcapitalgroup.com/" },
@@ -162,6 +168,7 @@ function Index() {
           <Link to="/about" className="hover:text-foreground transition-colors">About</Link>
           <Link to="/leadership" className="hover:text-foreground transition-colors">Leadership</Link>
           <Link to="/learn" className="hover:text-foreground transition-colors">Learn</Link>
+          <Link to="/playbook" className="hover:text-foreground transition-colors">Free Playbook</Link>
           <Link to="/mentorship" className="hover:text-foreground transition-colors">Mentorship</Link>
           <a href="#contact" className="hover:text-foreground transition-colors">Contact</a>
         </div>
@@ -219,6 +226,22 @@ function Index() {
                     className="py-4 border-b border-border text-muted-foreground hover:text-foreground transition-colors"
                   >
                     Free Guides
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
+                  <Link
+                    to="/playbook"
+                    className="py-4 border-b border-border text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Free Playbook
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
+                  <Link
+                    to="/call"
+                    className="py-4 border-b border-border text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Free 15-min Call
                   </Link>
                 </SheetClose>
                 <SheetClose asChild>
@@ -293,24 +316,24 @@ function Index() {
         <div className="max-w-7xl mx-auto">
           <span className="font-mono text-accent text-[11px] uppercase tracking-[0.3em]">Process</span>
           <h2 className="mt-4 text-4xl md:text-6xl font-extrabold tracking-tighter">
-            THREE STEPS TO A WRITTEN TRADING PROCESS.
+            START FREE, THEN CHOOSE A PATH IF IT FITS.
           </h2>
           <div className="grid md:grid-cols-3 gap-px bg-border mt-14 border border-border">
             {[
               {
                 n: "01",
-                title: "Choose a Program",
-                body: "Pick The Course or Course + Coaching on the mentorship page. One-time payment, secure checkout.",
+                title: "Get the Free Playbook",
+                body: "Read the Session Sweep, the 5–15 Gap, and Power of 3 written out in full. No call and no payment required.",
               },
               {
                 n: "02",
-                title: "Onboarding Call",
-                body: "A 15-minute call to map the Session Sweep, 5–15 Gap, and Power of 3 onto the sessions and pairs you actually trade.",
+                title: "Optional: a 15-minute call",
+                body: "If you want it walked through, book a free call. We look at where you are and whether a program, if any, fits. No obligation.",
               },
               {
                 n: "03",
-                title: "Trade the Framework",
-                body: "One sweep, one gap, one direction per session — with trade reviews and risk limits. Coaching members get 1:1 walkthroughs during the coaching window we agree on.",
+                title: "Go deeper only if you want to",
+                body: "The Course ($1,000) or Course + Coaching ($1,500) is a one-time option if you want the full curriculum and reviews. Education, not a promise of results.",
               },
             ].map((step) => (
               <div key={step.n} className="bg-background p-8 md:p-10 flex flex-col gap-4">
@@ -321,12 +344,20 @@ function Index() {
             ))}
           </div>
           <div className="mt-12">
-            <Link
-              to="/mentorship"
-              className="inline-block px-8 py-4 bg-foreground text-background font-extrabold text-sm uppercase tracking-widest hover:bg-accent transition-colors"
-            >
-              See the Programs
-            </Link>
+            <div className="flex flex-wrap gap-4">
+              <Link
+                to="/playbook"
+                className="inline-block px-8 py-4 bg-foreground text-background font-extrabold text-sm uppercase tracking-widest hover:bg-accent transition-colors"
+              >
+                Get the Free Playbook
+              </Link>
+              <Link
+                to="/mentorship"
+                className="inline-block px-8 py-4 border border-border font-extrabold text-sm uppercase tracking-widest hover:bg-white/5 transition-colors"
+              >
+                See the Programs
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -654,10 +685,10 @@ function Index() {
       {/* Mobile sticky CTA */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur px-4 py-3 flex items-center gap-3">
         <Link
-          to="/mentorship"
+          to="/playbook"
           className="flex-1 text-center bg-accent text-accent-foreground font-mono text-[11px] uppercase tracking-widest py-3 rounded-sm font-bold"
         >
-          See Programs
+          Free Playbook
         </Link>
         <Link
           to="/call"

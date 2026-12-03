@@ -17,10 +17,17 @@ export const Route = createFileRoute("/playbook")({
       {
         property: "og:description",
         content:
-          "The exact framework we trade — Session Sweep, the 5-15 Gap, and Power of 3. Free, no call required.",
+          "The Session Sweep, 5-15 Gap, and Power of 3 framework, written out in full. Free, no call required. Education, not advice.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://sweepcapitalgroup.com/playbook" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Free Session Sweep Playbook | Sweep Capital Group" },
+      {
+        name: "twitter:description",
+        content:
+          "The Session Sweep, 5-15 Gap, and Power of 3 framework, written out in full. Free, no call required. Education, not advice.",
+      },
     ],
     links: [{ rel: "canonical", href: "https://sweepcapitalgroup.com/playbook" }],
   }),
@@ -58,12 +65,20 @@ function PlaybookPage() {
           />
           <span className="font-extrabold tracking-tighter text-xl uppercase">Sweep</span>
         </Link>
-        <Link
-          to="/mentorship"
-          className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Mentorship
-        </Link>
+        <div className="flex items-center gap-5">
+          <Link
+            to="/call"
+            className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Free 15-min Call
+          </Link>
+          <Link
+            to="/mentorship"
+            className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Mentorship
+          </Link>
+        </div>
       </nav>
 
       <main className="px-6 md:px-10 py-20 max-w-3xl mx-auto space-y-16">
@@ -100,15 +115,25 @@ function PlaybookPage() {
             Want it walked through live?
           </h2>
           <p className="text-muted-foreground leading-relaxed">
-            The playbook is the whole framework. The mentorship is us applying it to your chart,
-            your sessions, and your risk — one time payment, no subscription.
+            The playbook is the whole framework, written out. If you want it applied to your own charts
+            and risk, the 15-minute call is free and there is no obligation. The Course ($1,000) and
+            Course + Coaching ($1,500) are one-time options if you want the full curriculum. Education,
+            not a promise of results.
           </p>
-          <Link
-            to="/mentorship"
-            className="inline-block px-8 py-4 border border-border font-extrabold uppercase tracking-[0.2em] text-xs hover:border-accent hover:text-accent transition-colors duration-500"
-          >
-            See the tiers
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/call"
+              className="inline-block px-8 py-4 bg-foreground text-background font-extrabold uppercase tracking-[0.2em] text-xs hover:bg-accent transition-colors duration-500"
+            >
+              Book a free 15-min call
+            </Link>
+            <Link
+              to="/mentorship"
+              className="inline-block px-8 py-4 border border-border font-extrabold uppercase tracking-[0.2em] text-xs hover:border-accent hover:text-accent transition-colors duration-500"
+            >
+              See the programs
+            </Link>
+          </div>
         </section>
 
         <p className="text-xs text-muted-foreground/60 leading-relaxed">
