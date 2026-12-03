@@ -476,11 +476,11 @@ function RiskCalculatorPage() {
                 Free playbook
               </span>
               <p className="text-foreground text-lg font-semibold">
-                Get the free ORB playbook. The Session Sweep Playbook lays out the opening-session
+                Get the free Session Sweep Playbook. It lays out the opening-session
                 framework we teach (Session Sweep, 5–15 Gap, Power of 3) in full. Free, no call
                 required.
               </p>
-              <OptInForm placement="risk-calculator" buttonLabel="Get the free ORB playbook" />
+              <OptInForm placement="risk-calculator" buttonLabel="Get the free playbook" />
               <p className="text-xs text-muted-foreground">
                 Education, not advice. You can lose more than your initial deposit. No income or
                 results are promised.
