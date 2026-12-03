@@ -12,7 +12,7 @@ const Email = ({ name, siteUrl }: Props) => (
         <Heading style={h1}>{name ? `${name}, quick note.` : 'Quick note.'}</Heading>
         <Text style={text}>
           Most traders lose because they trade every idea. Our members focus on three setups —
-          Session Sweep, the 5–15 Gap, and the Power of 3 — and nothing else. Discipline is the only edge.
+          Session Sweep, the 5–15 Gap, and the Power of 3 — and nothing else. A written process, and the discipline to follow it, is what we teach — not a promise of results.
         </Text>
         <Text style={text}>
           The full framework is inside our mentorship. If you were on the fence, this is your reminder.
