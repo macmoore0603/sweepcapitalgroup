@@ -1,5 +1,6 @@
+import { stashPendingLead, retryPendingLeads } from "@/lib/lead-fallback";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { LOGO_SMALL } from "@/lib/logo-small";
@@ -67,6 +68,11 @@ function PlaybookPage() {
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
 
+  // Re-send any lead whose save failed earlier on this device.
+  useEffect(() => {
+    void retryPendingLeads();
+  }, []);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = z.string().trim().email().max(255).safeParse(email);
@@ -92,7 +98,15 @@ function PlaybookPage() {
       setDone(true);
       toast.success("Sent. Check your inbox for the playbook.");
     } catch {
-      toast.error("Something went wrong. Try again.");
+      // Fail open: the save was attempted above. The full playbook is on this page, so keep the
+      // lead on this device for a background retry and point the visitor to it.
+      stashPendingLead({
+        full_name: parsed.data.split("@")[0]?.slice(0, 100) || "Trader",
+        email: parsed.data,
+        tier: "Free Playbook",
+        source: "playbook-landing",
+      });
+      toast.message("We couldn't send the email just now, but the full playbook is right below. We'll retry in the background.");
     } finally {
       setSending(false);
     }
