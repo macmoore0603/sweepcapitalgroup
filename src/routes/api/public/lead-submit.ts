@@ -6,8 +6,19 @@ import { z } from 'zod'
 import { TEMPLATES } from '@/lib/email-templates/registry'
 
 const SITE_NAME = 'Sweep Capital Group'
-const SENDER_DOMAIN = 'notify.sweepcapitalgroup.com'
-const FROM_DOMAIN = 'notify.sweepcapitalgroup.com'
+// Must match a sender domain verified in Lovable Email for this project. The old
+// notify.sweepcapitalgroup.com has no DNS records, so Lovable answered every send with
+// 403 no_matching_sender. notify.lexusnexuscapital.com is the same domain src/lib/email/send.server.ts
+// uses, and sends through it succeed (booking-nudge / daily-agent-report rows with status 'sent').
+const SENDER_DOMAIN = 'notify.lexusnexuscapital.com'
+const FROM_DOMAIN = 'notify.lexusnexuscapital.com'
+
+/** Free downloads get a delivery email with the asset links, not the "book an onboarding call" email. */
+function templateForSource(source: string | undefined): string {
+  if (source === 'edge-checklist' || source === 'checklist') return 'magnet-delivery'
+  if (source && source.startsWith('playbook')) return 'playbook-guide'
+  return 'lead-confirmation'
+}
 
 const optionalStr = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => (v && v.length > 0 ? v : undefined))
@@ -152,13 +163,13 @@ export const Route = createFileRoute('/api/public/lead-submit')({
         }
 
         // 4. Render template (lead magnet opt-ins get the playbook email)
-        const templateName = source === 'playbook' ? 'playbook-guide' : 'lead-confirmation'
+        const templateName = templateForSource(source)
         const template = TEMPLATES[templateName]
         if (!template) {
           return Response.json({ success: true, email_sent: false, lead_id: insertedLead.id, booking_token: insertedLead.booking_token })
         }
         const referralUrl = `${origin}/ref/${insertedLead.referral_code}`
-        const data = { name: full_name, tier, bookingUrl, siteUrl: origin, referralUrl }
+        const data = { name: full_name, tier, bookingUrl, siteUrl: origin, referralUrl, magnet: source }
         const element = createElement(template.component, data)
         const html = await render(element)
         const plainText = await render(element, { plainText: true })
@@ -206,16 +217,28 @@ export const Route = createFileRoute('/api/public/lead-submit')({
           return Response.json({ success: true, email_sent: false, lead_id: insertedLead.id, booking_token: insertedLead.booking_token, referral_code: insertedLead.referral_code })
         }
 
-        // 6. Seed nurture drip (first follow-up in 3 days)
+        // 6. Seed nurture drip (first follow-up in 3 days). nurture_state's only unique key is lead_id
+        // (nurture_state_lead_id_key), so key on that, and skip emails already enrolled so a repeat
+        // sign-up doesn't double the drip. supabase-js returns errors instead of throwing: log them.
         try {
-          await supabase.from('nurture_state').upsert({
-            email: normalizedEmail,
-            name: full_name,
-            tier,
-            step: 0,
-            next_send_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
-          }, { onConflict: 'email' })
-        } catch (e) { console.error('nurture seed', e) }
+          const { data: enrolled, error: lookupError } = await supabase
+            .from('nurture_state')
+            .select('id')
+            .eq('email', normalizedEmail)
+            .limit(1)
+          if (lookupError) console.error('Nurture lookup failed', { error: lookupError })
+          if (!lookupError && (!enrolled || enrolled.length === 0)) {
+            const { error: nurtureError } = await supabase.from('nurture_state').upsert({
+              lead_id: insertedLead.id,
+              email: normalizedEmail,
+              name: full_name,
+              tier,
+              step: 0,
+              next_send_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+            }, { onConflict: 'lead_id' })
+            if (nurtureError) console.error('Nurture seed failed', { error: nurtureError })
+          }
+        } catch (e) { console.error('Nurture seed threw', e) }
 
         return Response.json({
           success: true,
