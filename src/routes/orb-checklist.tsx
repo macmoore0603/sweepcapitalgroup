@@ -102,11 +102,9 @@ function checklistText() {
 }
 
 
-const nameSchema = z.string().trim().min(2).max(120);
 const emailSchema = z.string().trim().email().max(255);
 
 function OrbChecklistPage() {
-  const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
@@ -118,23 +116,21 @@ function OrbChecklistPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const name = nameSchema.safeParse(firstName);
     const mail = emailSchema.safeParse(email);
-    if (!name.success) {
-      toast.error("Enter your first name");
-      return;
-    }
     if (!mail.success) {
       toast.error("Enter a valid email");
       return;
     }
+    // Email-only form: the API needs a name of 2+ characters, so use the email's local part (same as /playbook).
+    const local = mail.data.split("@")[0]?.slice(0, 100) ?? "";
+    const fullName = local.length >= 2 ? local : "Trader";
     setSending(true);
     try {
       const res = await fetch("/api/public/lead-submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          full_name: name.data,
+          full_name: fullName,
           email: mail.data,
           tier: "ORB Checklist",
           source: "edge-checklist",
@@ -148,7 +144,7 @@ function OrbChecklistPage() {
       // Fail open: the save was attempted above. Keep the lead on this device for a background retry
       // and still show the checklist, so an outage never costs the visitor the download.
       stashPendingLead(
-        { full_name: name.data, email: mail.data, tier: "ORB Checklist", source: "edge-checklist" },
+        { full_name: fullName, email: mail.data, tier: "ORB Checklist", source: "edge-checklist" },
         { defaultCampaign: "edge-checklist" },
       );
       setUnlocked(true);
@@ -175,7 +171,7 @@ function OrbChecklistPage() {
         <div className="max-w-3xl mx-auto flex flex-col gap-8">
           <div className="flex flex-col gap-4">
             <span className="font-mono text-accent text-[11px] uppercase tracking-[0.3em] print:hidden">
-              Free download
+              Free · 1-page PDF · use it before the open
             </span>
             <h1 className="text-4xl md:text-6xl font-extrabold tracking-tighter uppercase leading-[0.95]">
               ORB Pre-Trade Checklist
@@ -197,18 +193,6 @@ function OrbChecklistPage() {
               <div className="flex flex-col sm:flex-row gap-4">
                 <input
                   required
-                  type="text"
-                  autoComplete="given-name"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  minLength={2}
-                  maxLength={120}
-                  placeholder="First name"
-                  aria-label="First name"
-                  className="flex-1 bg-transparent border-b border-border py-3 focus:outline-none focus:border-accent text-lg placeholder:text-muted-foreground/40"
-                />
-                <input
-                  required
                   type="email"
                   autoComplete="email"
                   value={email}
@@ -224,11 +208,29 @@ function OrbChecklistPage() {
                 disabled={sending}
                 className="px-8 py-4 bg-foreground text-background font-extrabold uppercase tracking-[0.2em] text-xs hover:bg-accent transition-colors disabled:opacity-50 sm:self-start"
               >
-                {sending ? "Unlocking…" : "Get the checklist"}
+                {sending ? "Unlocking…" : "Send me the checklist"}
               </button>
+              <p className="text-xs text-muted-foreground">
+                Instant download on this page. We&apos;ll also email you a copy. Unsubscribe anytime.
+              </p>
             </form>
           ) : (
             <>
+              <div className="flex flex-col gap-3 border border-accent/40 p-5 print:hidden">
+                <p className="font-bold">It&apos;s yours. Download or print it below.</p>
+                <p className="text-sm text-muted-foreground">
+                  We&apos;re also sending a copy to {email}. Next step (optional): want a second set of eyes on your
+                  ORB plan?{" "}
+                  <Link to="/call" className="text-accent underline underline-offset-4">
+                    Book a free 15-minute call
+                  </Link>
+                  , or{" "}
+                  <a href="/learn/opening-range-breakout-strategy" className="text-accent underline underline-offset-4">
+                    read the ORB guide
+                  </a>{" "}
+                  first.
+                </p>
+              </div>
               <div className="flex flex-wrap gap-3 print:hidden">
                 <a
                   href="/orb-checklist.pdf"
@@ -271,15 +273,15 @@ function OrbChecklistPage() {
 
           <div className="flex flex-col gap-3 border-t border-border pt-8 print:hidden">
             <p className="text-sm text-muted-foreground">
-              Want the full step-by-step with live review? The mentorship walks the same process on your chart,
-              your sessions, and your risk.
+              Want structure and feedback on your own sessions? The Course is $1,000 and Course + Coaching is $1,500,
+              both one-time. They are education, not signals and not a promise of results.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
                 to="/mentorship"
                 className="px-5 py-3 border border-accent text-accent font-extrabold text-[11px] uppercase tracking-widest hover:bg-accent hover:text-background transition-colors"
               >
-                See the mentorship
+                See what's inside
               </Link>
               <Link
                 to="/call"
