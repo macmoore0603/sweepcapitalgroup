@@ -196,6 +196,10 @@ async function processCallReminders() {
   return sent
 }
 
+// Free-download opt-ins (stored in leads.capital_size) never applied for a program,
+// so the "your onboarding call is still unbooked" nudge doesn't fit them.
+const FREE_DOWNLOAD_TIERS = ['Free Playbook', 'ORB Checklist', 'Prop Firm Checklist']
+
 async function processBookingNudges() {
   const supabase: any = serverSupabase()
   const now = Date.now()
@@ -205,6 +209,7 @@ async function processBookingNudges() {
     .select('id, full_name, email, booking_token')
     .is('scheduled_at', null)
     .in('status', ['new', 'contacted'])
+    .not('capital_size', 'in', `(${FREE_DOWNLOAD_TIERS.map((t) => `"${t}"`).join(',')})`)
     .lte('created_at', new Date(now - 24 * 3600 * 1000).toISOString())
     .gte('created_at', new Date(now - 72 * 3600 * 1000).toISOString())
     .limit(25)
