@@ -11,6 +11,7 @@ export const Route = createFileRoute("/privacy")({
       { property: "og:description", content: "Privacy Policy for Sweep Capital Group, a futures trading education company." },
       { name: "robots", content: "index, follow" },
     ],
+    links: [{ rel: "canonical", href: "https://sweepcapitalgroup.com/privacy" }],
   }),
   component: PrivacyPage,
 });

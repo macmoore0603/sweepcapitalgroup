@@ -11,6 +11,7 @@ export const Route = createFileRoute("/terms")({
       { property: "og:description", content: "Terms and Conditions for Sweep Capital Group futures trading education programs." },
       { name: "robots", content: "index, follow" },
     ],
+    links: [{ rel: "canonical", href: "https://sweepcapitalgroup.com/terms" }],
   }),
   component: TermsPage,
 });

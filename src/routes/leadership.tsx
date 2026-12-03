@@ -19,6 +19,7 @@ export const Route = createFileRoute("/leadership")({
           "Founder Mac Moore and partner Sam Teese lead a private trading mentorship out of Johns Creek, Georgia.",
       },
     ],
+    links: [{ rel: "canonical", href: "https://sweepcapitalgroup.com/leadership" }],
   }),
   component: LeadershipPage,
 });
