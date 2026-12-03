@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { LOGO_SMALL } from "@/lib/logo-small";
+import { getAttribution } from "@/lib/attribution";
 const logo = LOGO_SMALL;
 
 export const Route = createFileRoute("/call")({
@@ -39,21 +40,6 @@ const schema = z.object({
   notes: z.string().trim().max(2000).optional(),
 });
 
-function utmPayload() {
-  if (typeof window === "undefined") return {};
-  const p = new URLSearchParams(window.location.search);
-  const pick = (k: string) => p.get(k) ?? undefined;
-  return {
-    utm_source: pick("utm_source"),
-    utm_medium: pick("utm_medium"),
-    utm_campaign: pick("utm_campaign"),
-    utm_term: pick("utm_term"),
-    utm_content: pick("utm_content"),
-    ref: pick("ref"),
-    referrer: document.referrer || undefined,
-    landing_page: window.location.href.slice(0, 2048),
-  };
-}
 
 function CallPage() {
   const [fullName, setFullName] = useState("");
@@ -77,7 +63,7 @@ function CallPage() {
           ...parsed.data,
           tier: "Free 15-min call",
           source: "call",
-          ...utmPayload(),
+          ...getAttribution(),
         }),
       });
       const json = await res.json();
@@ -154,7 +140,7 @@ function CallPage() {
         </form>
         <p className="text-xs text-muted-foreground text-pretty">
           Risk disclaimer: Trading futures involves substantial risk of loss and is not suitable for every investor.
-          This is education, not financial advice.
+          You can lose more than your initial deposit. This is education, not financial advice.
         </p>
       </main>
     </div>

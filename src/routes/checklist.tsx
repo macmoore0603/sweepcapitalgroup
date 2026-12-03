@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { LearnNav, LEARN_RISK_DISCLAIMER } from "@/components/LearnArticle";
+import { getAttribution } from "@/lib/attribution";
 
 const TITLE = "Free Prop Firm Evaluation Checklist (Printable) | Sweep Capital Group";
 const DESCRIPTION =
@@ -88,21 +89,6 @@ function checklistText() {
   return lines.join("\n");
 }
 
-function utmPayload() {
-  if (typeof window === "undefined") return {};
-  const p = new URLSearchParams(window.location.search);
-  const pick = (k: string) => p.get(k) ?? undefined;
-  return {
-    utm_source: pick("utm_source"),
-    utm_medium: pick("utm_medium"),
-    utm_campaign: pick("utm_campaign"),
-    utm_term: pick("utm_term"),
-    utm_content: pick("utm_content"),
-    ref: pick("ref"),
-    referrer: document.referrer || undefined,
-    landing_page: window.location.href.slice(0, 2048),
-  };
-}
 
 function ChecklistPage() {
   const [email, setEmail] = useState("");
@@ -126,7 +112,7 @@ function ChecklistPage() {
           email: parsed.data,
           tier: "Prop Firm Checklist",
           source: "checklist",
-          ...utmPayload(),
+          ...getAttribution(),
         }),
       });
       const json = await res.json();

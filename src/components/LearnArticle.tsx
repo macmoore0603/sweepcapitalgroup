@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { LOGO_SMALL as logo } from "@/lib/logo-small";
+import { OptInForm } from "@/components/OptInForm";
 import { LEARN_ARTICLES, LEARN_BASE_URL, type LearnArticle as Article } from "@/lib/learn-articles";
 
 /** Phrases that become contextual links to related guides (first match per article only). */
@@ -128,35 +129,55 @@ export function LearnNav() {
   );
 }
 
-function ProgramsCta() {
+/** Mid-article free-playbook capture: the soft ask for readers who aren't ready to buy. */
+function PlaybookCapture({ placement }: { placement: string }) {
   return (
     <aside className="my-12 border border-accent/40 p-6 md:p-8 flex flex-col gap-4">
-      <span className="font-mono text-accent text-[11px] uppercase tracking-[0.3em]">Want the full framework?</span>
+      <span className="font-mono text-accent text-[11px] uppercase tracking-[0.3em]">Free playbook</span>
       <p className="text-foreground text-lg font-semibold">
-        The Course ($1,000) and Course + Coaching ($1,500) teach Session Sweep, the 5-15 Gap, and Power of 3 as a
-        written, reviewable process. One-time payment, no subscription.
+        Get the Session Sweep Playbook: the three setups we teach (Session Sweep, 5–15 Gap, Power of 3), written out
+        in full. Free, no call required.
       </p>
-      <div className="flex flex-wrap gap-3">
-        <Link
-          to="/mentorship"
-          className="px-5 py-3 bg-foreground text-background font-extrabold text-[11px] uppercase tracking-widest hover:bg-accent transition-colors"
-        >
-          See the Programs
-        </Link>
-        <Link
-          to="/playbook"
-          className="px-5 py-3 border border-border font-extrabold text-[11px] uppercase tracking-widest hover:border-accent transition-colors"
-        >
-          Get the Free Playbook
-        </Link>
-        <Link
-          to="/call"
-          className="px-5 py-3 border border-border font-extrabold text-[11px] uppercase tracking-widest hover:border-accent transition-colors"
-        >
-          Book a free 15-min call
-        </Link>
+      <OptInForm placement={placement} buttonLabel="Send me the playbook" />
+      <p className="text-xs text-muted-foreground">
+        Education, not advice. You can lose more than your initial deposit. No income or results are promised.
+      </p>
+    </aside>
+  );
+}
+
+/** End-of-article: free playbook first, then the call, then the paid programs. */
+function ProgramsCta() {
+  return (
+    <aside className="my-12 border border-accent/40 p-6 md:p-8 flex flex-col gap-5">
+      <span className="font-mono text-accent text-[11px] uppercase tracking-[0.3em]">Next step</span>
+      <div className="flex flex-col gap-3">
+        <p className="text-foreground text-lg font-semibold">Start with the free Session Sweep Playbook.</p>
+        <OptInForm placement="learn-end" buttonLabel="Send me the playbook" />
       </div>
-      <p className="text-xs text-muted-foreground">No income or results are promised. Education, not advice.</p>
+      <div className="border-t border-border pt-5 flex flex-col gap-3">
+        <p className="text-muted-foreground text-sm">
+          Want it applied to your own charts and risk? Talk it through with Mac on a free 15-minute call, or see
+          the programs: The Course ($1,000) and Course + Coaching ($1,500). One-time payment, no subscription.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to="/call"
+            className="px-5 py-3 bg-foreground text-background font-extrabold text-[11px] uppercase tracking-widest hover:bg-accent transition-colors"
+          >
+            Book a free 15-min call
+          </Link>
+          <Link
+            to="/mentorship"
+            className="px-5 py-3 border border-border font-extrabold text-[11px] uppercase tracking-widest hover:border-accent transition-colors"
+          >
+            See the Programs
+          </Link>
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        No income or results are promised. Education, not advice. You can lose more than your initial deposit.
+      </p>
     </aside>
   );
 }
@@ -198,7 +219,7 @@ export function LearnArticlePage({ article }: { article: Article }) {
                   ))}
                 </ul>
               )}
-              {i === ctaAfter && <ProgramsCta />}
+              {i === ctaAfter && <PlaybookCapture placement="learn-mid" />}
             </section>
           ))}
 

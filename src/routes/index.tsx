@@ -1,7 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
-import { z } from "zod";
 import { Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -14,6 +12,7 @@ const macMoore = "/img/mac-moore.webp";
 import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { ExitIntentPlaybook } from "@/components/ExitIntentPlaybook";
+import { OptInForm } from "@/components/OptInForm";
 import { BookCallCta } from "@/components/BookCallCta";
 
 
@@ -89,7 +88,8 @@ function RiskNote({ className = "" }: { className?: string }) {
   return (
     <p className={`text-xs text-muted-foreground text-pretty max-w-2xl ${className}`}>
       Risk disclaimer: Trading futures involves substantial risk of loss and is not suitable for every investor.
-      This is education, not financial advice. Past performance does not guarantee future results.
+      You can lose more than your initial deposit. This is education, not financial advice. Past performance
+      does not guarantee future results.
     </p>
   );
 }
@@ -121,59 +121,7 @@ function FAQSection() {
 }
 
 
-/** Attribution captured from the current URL so the agent can score channels. */
-function utmPayload() {
-  if (typeof window === "undefined") return {};
-  const p = new URLSearchParams(window.location.search);
-  const pick = (k: string) => p.get(k) ?? undefined;
-  return {
-    utm_source: pick("utm_source"),
-    utm_medium: pick("utm_medium"),
-    utm_campaign: pick("utm_campaign"),
-    utm_term: pick("utm_term"),
-    utm_content: pick("utm_content"),
-    ref: pick("ref"),
-    referrer: document.referrer || undefined,
-    landing_page: window.location.href.slice(0, 2048),
-  };
-}
-
 function PlaybookOptIn() {
-  const [email, setEmail] = useState("");
-  const [sending, setSending] = useState(false);
-  const [done, setDone] = useState(false);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsed = z.string().trim().email().max(255).safeParse(email);
-    if (!parsed.success) {
-      toast.error("Enter a valid email");
-      return;
-    }
-    setSending(true);
-    try {
-      const res = await fetch("/api/public/lead-submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          full_name: parsed.data.split("@")[0].slice(0, 100) || "Trader",
-          email: parsed.data,
-          tier: "Free Playbook",
-          source: "playbook",
-          ...utmPayload(),
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json?.success) throw new Error();
-      setDone(true);
-      toast.success("Sent. Check your inbox for the playbook.");
-    } catch {
-      toast.error("Something went wrong. Try again.");
-    } finally {
-      setSending(false);
-    }
-  };
-
   return (
     <section className="px-6 md:px-10 py-20 border-t border-border bg-card/30">
       <div className="max-w-3xl mx-auto text-center space-y-6">
@@ -182,35 +130,11 @@ function PlaybookOptIn() {
           The Session Sweep Playbook
         </h2>
         <p className="text-muted-foreground leading-relaxed">
-          The exact framework we trade — Session Sweep, the 5–15 Gap, and Power of 3 — written out in
+          The framework we teach — Session Sweep, the 5–15 Gap, and Power of 3 — written out in
           full. No cost, no call required. Sent to your inbox in under a minute.
         </p>
-        {done ? (
-          <p className="font-mono text-xs uppercase tracking-widest text-accent">
-            On its way — check your inbox.
-          </p>
-        ) : (
-          <form onSubmit={submit} className="flex flex-col sm:flex-row gap-4 max-w-xl mx-auto pt-2">
-            <input
-              required
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              maxLength={255}
-              placeholder="you@email.com"
-              aria-label="Email address for the free playbook"
-              className="flex-1 bg-transparent border-b border-border py-4 focus:outline-none focus:border-accent text-lg placeholder:text-muted-foreground/40"
-            />
-            <button
-              type="submit"
-              disabled={sending}
-              className="px-8 py-4 bg-foreground text-background font-extrabold uppercase tracking-[0.2em] text-xs hover:bg-accent transition-colors duration-500 disabled:opacity-50"
-            >
-              {sending ? "Sending…" : "Send it"}
-            </button>
-          </form>
-        )}
-        <RiskNote />
+        <OptInForm placement="home-footer" className="max-w-xl mx-auto pt-2 text-left" buttonLabel="Send it" />
+        <RiskNote className="mx-auto" />
       </div>
     </section>
   );
@@ -321,26 +245,41 @@ function Index() {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col gap-6 animate-reveal">
             <span className="font-mono text-accent text-[12px] uppercase tracking-[0.3em]">
-              The Private Office of Trading
+              Futures Trading Education · Johns Creek, GA
             </span>
-            <h1 className="text-5xl sm:text-7xl md:text-[120px] leading-[0.85] font-extrabold tracking-tighter text-balance">
-              SUCCESS IS{" "}
+            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[88px] leading-[0.95] font-extrabold tracking-tighter text-balance">
+              LEARN TO TRADE{" "}
               <span className="italic font-semibold text-accent" style={{ fontFamily: "var(--font-serif)" }}>
-                the only
+                futures
               </span>{" "}
-              EDGE.
+              WITH A WRITTEN, RISK-FIRST PLAN.
             </h1>
-            <p className="max-w-[54ch] text-base md:text-lg text-muted-foreground text-pretty mt-4">
-              Strategies. Risk management. A repeatable process. Build skill. Review every session — through three
-              repeatable, written setups: the Session Sweep, the 5–15 Gap, and the Power of 3.
+            <p className="max-w-[60ch] text-base md:text-lg text-muted-foreground text-pretty mt-4">
+              Three written setups — the Session Sweep, the 5–15 Gap, and the Power of 3 — plus the risk rules and
+              session reviews that go with them. Self-paced Course ($1,000) or Course + Coaching with 1:1
+              walkthroughs ($1,500). One-time payment, no subscriptions.
             </p>
-            <div className="flex flex-wrap gap-4 mt-8">
+            <div className="mt-6 max-w-xl flex flex-col gap-3">
+              <span className="font-mono text-[11px] uppercase tracking-widest text-foreground">
+                Start free: get the Session Sweep Playbook
+              </span>
+              <OptInForm
+                placement="home-hero"
+                buttonLabel="Get the free playbook"
+                className="[&_input]:py-3 [&_input]:text-base"
+              />
+              <p className="text-xs text-muted-foreground text-pretty">
+                No spam. Education, not financial advice. Futures trading involves substantial risk of loss, and you
+                can lose more than your initial deposit.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-4 mt-6">
               <Link to="/mentorship" className="px-7 md:px-8 py-4 bg-foreground text-background font-extrabold text-sm uppercase tracking-widest hover:bg-accent transition-colors">
                 See the Programs
               </Link>
-              <a href="#methodology" className="px-7 md:px-8 py-4 border border-border font-extrabold text-sm uppercase tracking-widest hover:bg-white/5 transition-colors">
-                View Methodology
-              </a>
+              <Link to="/call" className="px-7 md:px-8 py-4 border border-border font-extrabold text-sm uppercase tracking-widest hover:bg-white/5 transition-colors">
+                Book a Free 15-Min Call
+              </Link>
             </div>
           </div>
         </div>
@@ -513,7 +452,7 @@ function Index() {
           </DialogHeader>
           <PaymentTestModeBanner />
           <div className="p-2">
-            {checkoutPriceId && <StripeEmbeddedCheckout priceId={checkoutPriceId} referralCode={utmPayload().ref} />}
+            {checkoutPriceId && <StripeEmbeddedCheckout priceId={checkoutPriceId} referralCode={typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("ref") ?? undefined : undefined} />}
           </div>
         </DialogContent>
       </Dialog>
@@ -597,19 +536,18 @@ function Index() {
               </span>
             </h2>
             <p className="text-muted-foreground text-base md:text-lg leading-relaxed text-pretty">
-              Three years behind the screens of institutional desks taught Mac one lesson worth repeating:
-              the market does not reward intelligence — it rewards process. He founded Sweep Capital Group
-              in Johns Creek to compress that lesson into a deliberate, repeatable framework for the
-              traders he chooses to mentor.
+              Mac Moore founded Sweep Capital Group in Johns Creek to teach newer futures traders a written,
+              repeatable process. His starting point is simple: the market does not reward intelligence — it
+              rewards process.
             </p>
             <p className="text-muted-foreground text-base md:text-lg leading-relaxed text-pretty">
-              His approach is unromantic: edge is built through statistical rigor, position sizing, and an
-              unwavering process. Coaching members are briefed personally and held
-              accountable to the same standards Mac runs his own book against.
+              The approach is unromantic: clear rules, position sizing, and consistent review. Coaching members
+              get personal walkthroughs and trade reviews against the same written rules and risk limits taught
+              in the course.
             </p>
             <div className="grid grid-cols-3 gap-6 pt-4 border-t border-border mt-2">
               {[
-                { k: "3 YRS", v: "Trading Desks" },
+                { k: "FREE", v: "Playbook & Checklists" },
                 { k: "3", v: "Core Setups" },
                 { k: "1x", v: "One-Time Payment" },
               ].map((s) => (

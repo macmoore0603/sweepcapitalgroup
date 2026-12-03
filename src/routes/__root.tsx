@@ -30,6 +30,8 @@ function captureFirstTouchAttribution() {
       const v = url.searchParams.get(k);
       if (v) data[k] = v;
     }
+    const refCode = url.searchParams.get("ref");
+    if (refCode) data.ref = refCode;
     window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
     // ignore

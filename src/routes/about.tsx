@@ -98,13 +98,12 @@ function AboutPage() {
             <h2 className="text-3xl md:text-4xl font-extrabold tracking-tighter uppercase pt-6">The founder</h2>
             <p className="text-muted-foreground text-base md:text-lg leading-relaxed text-pretty">
               The firm was founded and is owned by <span className="text-foreground font-semibold">Mac Moore</span>.
-              Three years behind institutional desks taught Mac one lesson worth repeating: the market does
-              not reward intelligence — it rewards discipline. He built Sweep to compress that
-              lesson into a deliberate, repeatable framework for the traders he chooses to mentor.
+              He built Sweep to teach newer futures traders a written, repeatable process, because the
+              market does not reward intelligence — it rewards discipline.
             </p>
             <p className="text-muted-foreground text-base md:text-lg leading-relaxed text-pretty">
-              Every mentee is selected personally, briefed personally, and held personally accountable
-              to the same standards Mac runs his own book against.
+              Coaching members get personal walkthroughs and trade reviews during the coaching window, and
+              work against the same written rules and risk limits taught in the course.
             </p>
 
             <div className="pt-8 flex flex-wrap gap-4">
