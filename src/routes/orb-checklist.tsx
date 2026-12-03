@@ -1,5 +1,6 @@
+import { stashPendingLead, retryPendingLeads } from "@/lib/lead-fallback";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { LearnNav } from "@/components/LearnArticle";
@@ -110,6 +111,11 @@ function OrbChecklistPage() {
   const [sending, setSending] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
 
+  // Re-send any lead whose save failed earlier on this device.
+  useEffect(() => {
+    void retryPendingLeads();
+  }, []);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const name = nameSchema.safeParse(firstName);
@@ -139,7 +145,14 @@ function OrbChecklistPage() {
       if (!res.ok || !json?.success) throw new Error();
       setUnlocked(true);
     } catch {
-      toast.error("Something went wrong. Try again.");
+      // Fail open: the save was attempted above. Keep the lead on this device for a background retry
+      // and still show the checklist, so an outage never costs the visitor the download.
+      stashPendingLead(
+        { full_name: name.data, email: mail.data, tier: "ORB Checklist", source: "edge-checklist" },
+        { defaultCampaign: "edge-checklist" },
+      );
+      setUnlocked(true);
+      toast.message("Your checklist is below. We couldn't send the email copy just now; we'll retry in the background.");
     } finally {
       setSending(false);
     }

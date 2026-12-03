@@ -1,5 +1,6 @@
+import { stashPendingLead, retryPendingLeads } from "@/lib/lead-fallback";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { LearnNav, LEARN_RISK_DISCLAIMER } from "@/components/LearnArticle";
@@ -95,6 +96,13 @@ function ChecklistPage() {
   const [sending, setSending] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
 
+  // Re-send any lead whose save failed earlier on this device.
+  useEffect(() => {
+    void retryPendingLeads();
+    // The delivery email links here with ?delivered=1: that visitor already opted in, so show the checklist.
+    if (new URLSearchParams(window.location.search).get("delivered") === "1") setUnlocked(true);
+  }, []);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = z.string().trim().email().max(255).safeParse(email);
@@ -119,7 +127,16 @@ function ChecklistPage() {
       if (!res.ok || !json?.success) throw new Error();
       setUnlocked(true);
     } catch {
-      toast.error("Something went wrong. Try again.");
+      // Fail open: the save was attempted above. Keep the lead on this device for a background retry
+      // and still show the checklist.
+      stashPendingLead({
+        full_name: parsed.data.split("@")[0].slice(0, 100) || "Trader",
+        email: parsed.data,
+        tier: "Prop Firm Checklist",
+        source: "checklist",
+      });
+      setUnlocked(true);
+      toast.message("Your checklist is below. We couldn't send the email copy just now; we'll retry in the background.");
     } finally {
       setSending(false);
     }
