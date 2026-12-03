@@ -483,7 +483,7 @@ function Index() {
                 {
                   n: "01",
                   title: "Session Sweep",
-                  desc: "We map prior session highs and lows, wait for liquidity to be taken, and enter on the reversal — trading where institutions are forced to fill, not where retail expects price to go.",
+                  desc: "We map prior session highs and lows, wait for liquidity at those levels to be taken, and only then consider an entry on the reversal — a pattern to study and test, not a sure thing.",
                 },
                 {
                   n: "02",
@@ -493,7 +493,7 @@ function Index() {
                 {
                   n: "03",
                   title: "Power of 3",
-                  desc: "Accumulation, manipulation, distribution. Every session follows the same three-phase footprint — once you can read it, entries become mechanical and exits become obvious.",
+                  desc: "Accumulation, manipulation, distribution. Every session can follow the same three-phase footprint — once you can read it, you have a written checklist for when to consider an entry and where to define risk. Nothing is automatic, and nothing is guaranteed.",
                 },
               ].map((m) => (
                 <div key={m.n} className="flex gap-6">

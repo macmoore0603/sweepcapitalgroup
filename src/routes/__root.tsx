@@ -112,9 +112,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image", content: "https://sweepcapitalgroup.com/og-card.jpg" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Sweep Capital Group — Success is the only edge." },
+      { property: "og:image:alt", content: "Sweep Capital Group — Futures trading education in Johns Creek, GA." },
       { name: "twitter:image", content: "https://sweepcapitalgroup.com/og-card.jpg" },
-      { name: "twitter:image:alt", content: "Sweep Capital Group — Success is the only edge." },
+      { name: "twitter:image:alt", content: "Sweep Capital Group — Futures trading education in Johns Creek, GA." },
       { property: "og:site_name", content: "Sweep Capital Group" },
     ],
     links: [
