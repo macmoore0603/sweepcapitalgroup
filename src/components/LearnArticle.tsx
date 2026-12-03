@@ -146,6 +146,22 @@ function PlaybookCapture({ placement }: { placement: string }) {
   );
 }
 
+/** Inline link box to the free /risk-calculator tool, for articles about drawdown and sizing. */
+function RunTheNumbers() {
+  return (
+    <aside className="my-10 border-l-2 border-accent pl-6 py-2 flex flex-col gap-2">
+      <span className="font-mono text-accent text-[11px] uppercase tracking-[0.3em]">Run the numbers</span>
+      <p className="text-foreground text-base md:text-lg">
+        Plug your drawdown, risk per trade, contract, and stop into the free{" "}
+        <a href="/risk-calculator" className="text-accent underline underline-offset-2 hover:text-foreground">
+          futures risk calculator
+        </a>{" "}
+        to see how many contracts fit and how many full losses your cushion can take.
+      </p>
+    </aside>
+  );
+}
+
 /** End-of-article: free playbook first, then the call, then the paid programs. */
 function ProgramsCta() {
   return (
@@ -182,7 +198,7 @@ function ProgramsCta() {
   );
 }
 
-export function LearnArticlePage({ article }: { article: Article }) {
+export function LearnArticlePage({ article, runNumbersAfter }: { article: Article; runNumbersAfter?: number }) {
   const others = LEARN_ARTICLES.filter((a) => a.slug !== article.slug);
   const related = [
     ...others.filter((a) => a.kicker === article.kicker),
@@ -219,6 +235,7 @@ export function LearnArticlePage({ article }: { article: Article }) {
                   ))}
                 </ul>
               )}
+              {i === runNumbersAfter && <RunTheNumbers />}
               {i === ctaAfter && <PlaybookCapture placement="learn-mid" />}
             </section>
           ))}
