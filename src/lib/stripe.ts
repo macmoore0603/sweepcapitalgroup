@@ -1,4 +1,4 @@
-import { loadStripe, type Stripe } from "@stripe/stripe-js";
+import { loadStripe, type Stripe } from "@stripe/stripe-js/pure";
 import { getStripePublicConfiguration } from '@/lib/checkout.functions';
 
 type StripeEnv = "sandbox" | "live";
