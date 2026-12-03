@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { getAttribution } from "@/lib/attribution";
+import { retryPendingLeads, stashPendingLead } from "@/lib/lead-fallback";
 
 type Props = {
   /**
@@ -43,6 +44,11 @@ export function OptInForm({
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
 
+  // Re-send any lead whose save failed earlier on this device.
+  useEffect(() => {
+    void retryPendingLeads();
+  }, []);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = z.string().trim().email().max(255).safeParse(email);
@@ -69,7 +75,14 @@ export function OptInForm({
       setDone(true);
       onSuccess?.();
     } catch {
-      toast.error("Something went wrong. Try again.");
+      // Fail open: the save was attempted above. Keep the lead for a background retry and point to the playbook page.
+      stashPendingLead({
+        full_name: parsed.data.split("@")[0]?.slice(0, 100) || "Trader",
+        email: parsed.data,
+        tier,
+        source: "playbook",
+      });
+      toast.message("We couldn't send the email just now. The playbook is open at sweepcapitalgroup.com/playbook. We'll retry in the background.");
     } finally {
       setSending(false);
     }
