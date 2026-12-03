@@ -14,6 +14,7 @@ import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { ExitIntentPlaybook } from "@/components/ExitIntentPlaybook";
 import { OptInForm } from "@/components/OptInForm";
 import { BookCallCta } from "@/components/BookCallCta";
+import { SiteCopy } from "@/components/site-copy";
 
 
 const FAQS: { q: string; a: string }[] = [
@@ -255,9 +256,11 @@ function Index() {
               WITH A WRITTEN, RISK-FIRST PLAN.
             </h1>
             <p className="max-w-[60ch] text-base md:text-lg text-muted-foreground text-pretty mt-4">
-              Three written setups — the Session Sweep, the 5–15 Gap, and the Power of 3 — plus the risk rules and
-              session reviews that go with them. Self-paced Course ($1,000) or Course + Coaching with 1:1
-              walkthroughs ($1,500). One-time payment, no subscriptions.
+              <SiteCopy
+                page="/"
+                sectionId="hero"
+                fallback="Three written setups — the Session Sweep, the 5–15 Gap, and the Power of 3 — plus the risk rules and session reviews that go with them. Self-paced Course ($1,000) or Course + Coaching with 1:1 walkthroughs ($1,500). One-time payment, no subscriptions."
+              />
             </p>
             <div className="mt-6 max-w-xl flex flex-col gap-3">
               <span className="font-mono text-[11px] uppercase tracking-widest text-foreground">
@@ -571,8 +574,11 @@ function Index() {
             </span>
           </h2>
           <p className="text-muted-foreground text-base md:text-lg text-pretty">
-            Choose The Course or Course + Coaching on the mentorship page. One-time payment, secure checkout,
-            and next steps by email right after.
+            <SiteCopy
+              page="/"
+              sectionId="start"
+              fallback="Choose The Course or Course + Coaching on the mentorship page. One-time payment, secure checkout, and next steps by email right after."
+            />
           </p>
           <Link
             to="/mentorship"

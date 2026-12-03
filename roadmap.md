@@ -10,4 +10,4 @@
 
 # Obsidian vault + agent access
 - [x] Install all 7 Obsidian skills into this project.
-- [ ] Let any AI with vault access work on the website (expose site content/tools to external agents).
+- [ ] Let any AI with vault access read and write the website (owner chose full read + write).

@@ -8,6 +8,7 @@ const logo = LOGO_SMALL;
 import { StripeEmbeddedCheckout } from "@/components/StripeEmbeddedCheckout";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { BookCallCta } from "@/components/BookCallCta";
+import { SiteCopy } from "@/components/site-copy";
 
 export const Route = createFileRoute("/mentorship")({
   head: () => ({
@@ -293,7 +294,13 @@ export default function MentorshipPage() {
                 <span className="text-5xl font-extrabold tracking-tighter">{tier.price}</span>
                 <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">One-time</span>
               </div>
-              <p className="text-sm text-foreground text-pretty">{tier.tagline}</p>
+              <p className="text-sm text-foreground text-pretty">
+                <SiteCopy
+                  page="/mentorship"
+                  sectionId={`tier-${tier.id}`}
+                  fallback={tier.tagline}
+                />
+              </p>
               <ul className="flex flex-col gap-3 text-sm text-muted-foreground">
                 {tier.features.map((f) => (
                   <li key={f} className="flex gap-2">

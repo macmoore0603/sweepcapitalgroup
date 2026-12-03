@@ -15,6 +15,20 @@
       "when": 1792101271700,
       "tag": "0001_restrict_revenue_settings_to_admins",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796292332353,
+      "tag": "0002_create_site_change_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796292376080,
+      "tag": "0003_create_site_content_overrides",
+      "breakpoints": true
     }
   ]
 }

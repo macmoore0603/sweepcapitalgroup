@@ -102,6 +102,187 @@
           ]
         },
         "outputSchema": null
+      },
+      {
+        "name": "read_site_content",
+        "title": "Read website content",
+        "description": "Read the Sweep Capital Group website's current page structure and copy. Pass a path (e.g. '/mentorship') for one page, or omit it for the whole catalog. Use this before proposing a change so your proposal quotes the text that is actually live.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "path": {
+              "description": "Page path to read, e.g. '/'. Omit for every page.",
+              "type": "string"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "propose_site_change",
+        "title": "Propose a website change",
+        "description": "File a website change request for the owner to review. This never edits the live site — it stores the proposal as 'pending' and the owner approves or rejects it. Read the page first with read_site_content so current_text and proposed_text are accurate.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "string",
+              "description": "Page path the change affects, e.g. '/mentorship'."
+            },
+            "section": {
+              "description": "Section id or heading, e.g. 'hero' or 'Program Tiers'.",
+              "type": "string"
+            },
+            "current_text": {
+              "description": "The text as it appears now, if known.",
+              "type": "string"
+            },
+            "proposed_text": {
+              "type": "string",
+              "description": "The exact replacement text."
+            },
+            "reason": {
+              "description": "Why this change helps.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "page",
+            "proposed_text"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_site_change_requests",
+        "title": "List website change requests",
+        "description": "List website change requests and their status (pending, approved, rejected). Use this to check whether a change you proposed was approved or already handled.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "status": {
+              "description": "Filter by status. Omit for all.",
+              "type": "string",
+              "enum": [
+                "pending",
+                "approved",
+                "rejected"
+              ]
+            },
+            "limit": {
+              "description": "Max rows to return (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "set_site_content",
+        "title": "Write website content",
+        "description": "Write a piece of website copy so it appears on the live page. Pass the page path, the section id shown by read_site_content, and the exact text. Overwrites any text already stored for that page and section. Only sections the page actually renders change what visitors see.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "string",
+              "description": "Page path, e.g. '/' or '/mentorship'."
+            },
+            "section_id": {
+              "type": "string",
+              "description": "Section id from read_site_content, e.g. 'hero'."
+            },
+            "text": {
+              "type": "string",
+              "description": "The exact copy to show."
+            }
+          },
+          "required": [
+            "page",
+            "section_id",
+            "text"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_site_content_overrides",
+        "title": "List written website content",
+        "description": "List the website copy that has been written over the original text, with the page and section each one affects. Use this to see what is already changed before writing more.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "page": {
+              "description": "Only show overrides for this page path. Omit for every page.",
+              "type": "string"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "delete_site_content_override",
+        "title": "Revert website content",
+        "description": "Remove written copy for one page and section so the site's original text shows again. Use this to undo a change made with set_site_content.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "string",
+              "description": "Page path, e.g. '/'."
+            },
+            "section_id": {
+              "type": "string",
+              "description": "Section id whose written copy should be removed."
+            }
+          },
+          "required": [
+            "page",
+            "section_id"
+          ]
+        },
+        "outputSchema": null
       }
     ]
   }
