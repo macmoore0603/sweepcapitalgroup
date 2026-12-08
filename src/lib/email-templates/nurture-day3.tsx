@@ -2,32 +2,34 @@ import { Body, Button, Container, Head, Heading, Html, Preview, Section, Text } 
 import type { TemplateEntry } from './registry'
 import { RISK_LINE, isFreeDownloadTier } from './nurture-shared'
 
-interface Props { name?: string; siteUrl?: string; tier?: string }
+interface Props { name?: string; siteUrl?: string; tier?: string; bookingUrl?: string }
 
-const FreeEmail = ({ name, siteUrl }: Props) => (
+// Free-download variant. Does not use `name`: free opt-ins store the email prefix as the name.
+const FreeEmail = ({ siteUrl, bookingUrl }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>One habit to set before your next session: write the stop first.</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>{name ? `${name}, a quick habit.` : 'A quick habit.'}</Heading>
+        <Heading style={h1}>A quick habit.</Heading>
         <Text style={text}>
-          A few days ago you grabbed one of our free resources. Here is the one habit that makes any
-          of them work: decide your risk before you look for an entry.
+          A few days ago you grabbed one of our free resources. Here is one habit that makes any of
+          them easier to use: decide your risk before you look for an entry.
         </Text>
         <Text style={text}>
           Before your next session, write down three numbers: the most you will lose today, the
           most you will risk on one trade, and the price where your idea is wrong. If you can't
-          fill in all three, that session is a no-trade session. It is a simple rule, and it is the
-          part most new traders skip.
+          fill in all three, treat it as a no-trade session. It is a simple rule that is easy to
+          skip.
         </Text>
         <Text style={text}>
-          If you want to talk it through, the 15-minute call is free. No pitch deck, no pressure:
-          we look at how you trade today and point you to the right free material or program.
+          If you want to talk it through, the 15-minute call is free and there is no obligation.
+          We will look at where you are with futures and answer questions about the playbook, the
+          checklists, or the programs.
         </Text>
         {siteUrl ? (
           <Section style={{ textAlign: 'center' as const, margin: '28px 0' }}>
-            <Button href={`${siteUrl}/call`} style={btn}>Book a free 15-min call</Button>
+            <Button href={bookingUrl ?? `${siteUrl}/call`} style={btn}>Book a free 15-min call</Button>
           </Section>
         ) : null}
         {siteUrl ? (
@@ -35,32 +37,41 @@ const FreeEmail = ({ name, siteUrl }: Props) => (
             Prefer to read first? <a href={`${siteUrl}/learn/futures-trading-risk-management-beginners`} style={{ color: '#8a6a22' }}>Risk management for beginners</a>.
           </Text>
         ) : null}
+        <Text style={text}>You can unsubscribe with the link below at any time.</Text>
         <Text style={small}>{RISK_LINE}</Text>
       </Container>
     </Body>
   </Html>
 )
 
-const ApplicantEmail = ({ name, siteUrl }: Props) => (
+const ApplicantEmail = ({ name, siteUrl, bookingUrl }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>The one thing separating consistent traders from everyone else.</Preview>
+    <Preview>What the mentorship covers, and a free 15-minute call if you want to talk it through.</Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>{name ? `${name}, quick note.` : 'Quick note.'}</Heading>
         <Text style={text}>
-          Most traders lose because they trade every idea. Our members focus on three setups —
-          Session Sweep, the 5–15 Gap, and the Power of 3 — and nothing else. A written process, and the discipline to follow it, is what we teach — not a promise of results.
+          Thanks for reaching out about Sweep Capital Group. The curriculum covers three setups:
+          Session Sweep, the 5–15 Gap, and the Power of 3. It comes with a weekly study path and
+          journaling and review templates. We teach a written process. We do not promise results.
         </Text>
         <Text style={text}>
-          The full framework is inside our mentorship. If you were on the fence, this is your reminder.
+          There are two options, both one-time payments: The Course ($1,000, self-paced) and
+          Course + Coaching ($1,500, adds 1:1 walkthroughs and trade reviews). If you are not sure
+          either fits, book a free 15-minute call and we will work out which one fits, if either does.
         </Text>
         {siteUrl ? (
           <Section style={{ textAlign: 'center' as const, margin: '28px 0' }}>
-            <Button href={siteUrl} style={btn}>See the tiers</Button>
+            <Button href={bookingUrl ?? `${siteUrl}/call`} style={btn}>Book a free 15-min call</Button>
           </Section>
         ) : null}
-        <Text style={small}>Educational content. Not financial advice.</Text>
+        {siteUrl ? (
+          <Text style={text}>
+            Prefer to read first? Both options are on the <a href={`${siteUrl}/mentorship`} style={{ color: '#8a6a22' }}>mentorship page</a>.
+          </Text>
+        ) : null}
+        <Text style={small}>{RISK_LINE}</Text>
       </Container>
     </Body>
   </Html>
@@ -71,7 +82,7 @@ const Email = (props: Props) => (isFreeDownloadTier(props.tier) ? <FreeEmail {..
 export const template = {
   component: Email,
   subject: (data: Record<string, any>) =>
-    isFreeDownloadTier(data?.tier) ? 'The one habit to set before your next session' : 'The one thing separating consistent traders',
+    isFreeDownloadTier(data?.tier) ? 'The one habit to set before your next session' : 'What the Sweep Capital mentorship covers',
   displayName: 'Nurture · Day 3',
   previewData: { name: 'Sam', siteUrl: 'https://sweepcapitalgroup.com', tier: 'Free Playbook' },
 } satisfies TemplateEntry

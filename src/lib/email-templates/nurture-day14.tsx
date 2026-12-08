@@ -2,33 +2,34 @@ import { Body, Button, Container, Head, Heading, Html, Preview, Section, Text } 
 import type { TemplateEntry } from './registry'
 import { RISK_LINE, isFreeDownloadTier } from './nurture-shared'
 
-interface Props { name?: string; siteUrl?: string; tier?: string }
+interface Props { name?: string; siteUrl?: string; tier?: string; bookingUrl?: string }
 
-const FreeEmail = ({ name, siteUrl }: Props) => (
+// Free-download variant. Does not use `name` (free opt-ins store the email prefix as the name) and
+// does not state a price. NOTE: day 14 only sends if revenue_settings.nurture_day_offsets is [3,7,14].
+const FreeEmail = ({ siteUrl, bookingUrl }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>One question, then I'll step back.</Preview>
+    <Preview>One question, then we will step back.</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>{name ? `${name}, one question.` : 'One question.'}</Heading>
+        <Heading style={h1}>One question.</Heading>
         <Text style={text}>
           Two weeks ago you downloaded one of our free resources. This is the last note in this
           series, so here is a direct question: what is the hardest part of trading futures for you
           right now? If you want a second opinion, bring it to the free 15-minute call.
         </Text>
         <Text style={text}>
-          If you would rather have a structured path, The Course is $1,000, one-time, and covers the
-          Session Sweep method and risk rules. Details are on the mentorship page, and the call is
-          a no-obligation way to ask questions first.
+          If you would rather have a structured path, the mentorship page has the program details,
+          and the call is a no-obligation way to ask questions first.
         </Text>
         {siteUrl ? (
           <Section style={{ textAlign: 'center' as const, margin: '28px 0' }}>
-            <Button href={`${siteUrl}/call`} style={btn}>Book a free 15-min call</Button>
+            <Button href={bookingUrl ?? `${siteUrl}/call`} style={btn}>Book a free 15-min call</Button>
           </Section>
         ) : null}
         {siteUrl ? (
           <Text style={text}>
-            Or see <a href={`${siteUrl}/mentorship`} style={{ color: '#8a6a22' }}>The Course details</a>.
+            Or see the <a href={`${siteUrl}/mentorship`} style={{ color: '#8a6a22' }}>program details</a>.
           </Text>
         ) : null}
         <Text style={text}>
@@ -43,28 +44,28 @@ const FreeEmail = ({ name, siteUrl }: Props) => (
 const ApplicantEmail = ({ name, siteUrl }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Final note — then we'll close your file for good.</Preview>
+    <Preview>Last note from us. Here is where everything lives if you want it later.</Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>{name ? `${name}, one last note.` : 'One last note.'}</Heading>
         <Text style={text}>
-          Two weeks ago you reached out about learning the Session Sweep method. Since then we've
-          sent you the playbook and a couple of check-ins — this is the last one.
+          Two weeks ago you reached out about Sweep Capital Group. This is our last scheduled
+          email, so here is where everything lives if you want it later.
         </Text>
         <Text style={text}>
-          If you still want in, The Course is $1,000, one-time, and is on the mentorship page.
-          If not, no worries — we'll close your file and stop emailing you.
+          The Course is $1,000 one-time and self-paced. Course + Coaching is $1,500 one-time and
+          adds 1:1 walkthroughs and trade reviews. Both are on the mentorship page, and the free
+          15-minute call is there if you want to talk first.
         </Text>
         {siteUrl ? (
           <Section style={{ textAlign: 'center' as const, margin: '28px 0' }}>
-            <Button href={siteUrl} style={btn}>See The Course — $1,000</Button>
+            <Button href={`${siteUrl}/mentorship`} style={btn}>See both options</Button>
           </Section>
         ) : null}
         <Text style={text}>
-          Whatever you decide, thanks for your time. Use the unsubscribe link below any time and
-          we'll remove you immediately.
+          Thanks for your time. Use the unsubscribe link below any time and we'll remove you.
         </Text>
-        <Text style={small}>Educational content. Not financial advice.</Text>
+        <Text style={small}>{RISK_LINE}</Text>
       </Container>
     </Body>
   </Html>
@@ -75,7 +76,7 @@ const Email = (props: Props) => (isFreeDownloadTier(props.tier) ? <FreeEmail {..
 export const template = {
   component: Email,
   subject: (data: Record<string, any>) =>
-    isFreeDownloadTier(data?.tier) ? 'One question before I step back' : 'Closing your file — final note from Sweep Capital Group',
+    isFreeDownloadTier(data?.tier) ? 'One question before we step back' : 'Last scheduled note from Sweep Capital Group',
   displayName: 'Nurture · Day 14',
   previewData: { name: 'Sam', siteUrl: 'https://sweepcapitalgroup.com', tier: 'Free Playbook' },
 } satisfies TemplateEntry

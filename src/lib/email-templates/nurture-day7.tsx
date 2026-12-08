@@ -2,18 +2,19 @@ import { Body, Button, Container, Head, Heading, Html, Preview, Section, Text } 
 import type { TemplateEntry } from './registry'
 import { RISK_LINE, isFreeDownloadTier } from './nurture-shared'
 
-interface Props { name?: string; siteUrl?: string; tier?: string }
+interface Props { name?: string; siteUrl?: string; tier?: string; bookingUrl?: string }
 
-const FreeEmail = ({ name, siteUrl }: Props) => (
+// Free-download variant. Does not use `name` (free opt-ins store the email prefix as the name) and
+// does not state a price or use enrollment language: these leads downloaded a resource, not applied.
+const FreeEmail = ({ siteUrl, bookingUrl }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Three places new futures traders get stuck, and what to do about each.</Preview>
+    <Preview>Three common sticking points for newer futures traders, and a written routine for each.</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>{name ? `${name}, where most people get stuck.` : 'Where most people get stuck.'}</Heading>
+        <Heading style={h1}>Three common sticking points.</Heading>
         <Text style={text}>
-          After a week with a checklist or playbook, the same three problems show up for most new
-          futures traders:
+          A week in, here are three places newer futures traders commonly get stuck:
         </Text>
         <Text style={text}>
           1. Sizing by feel instead of by the stop distance.
@@ -25,19 +26,22 @@ const FreeEmail = ({ name, siteUrl }: Props) => (
           3. Changing the rules mid-session because the last trade hurt.
         </Text>
         <Text style={text}>
-          Each one is a process problem, not a talent problem, and a written routine helps with
-          all three. That is the focus of our course: the Session Sweep method, risk rules, and a
-          routine you write down. It is a one-time $1,000. It is education, not signals, and it
-          is not a promise of results.
+          Each one is a process problem, and a short written routine helps with all three: size
+          from the stop, set a trade limit before the session starts, and write down any rule
+          change after the session instead of during it.
+        </Text>
+        <Text style={text}>
+          If you would like a second set of eyes on your own routine, the 15-minute call is free
+          and there is no obligation. This is education, not signals, and no results are promised.
         </Text>
         {siteUrl ? (
           <Section style={{ textAlign: 'center' as const, margin: '28px 0' }}>
-            <Button href={`${siteUrl}/call`} style={btn}>Talk it over on a free 15-min call</Button>
+            <Button href={bookingUrl ?? `${siteUrl}/call`} style={btn}>Book a free 15-min call</Button>
           </Section>
         ) : null}
         {siteUrl ? (
           <Text style={text}>
-            Or look at the program details on the <a href={`${siteUrl}/mentorship`} style={{ color: '#8a6a22' }}>mentorship page</a>.
+            Want the sizing math first? Read <a href={`${siteUrl}/learn/futures-trading-risk-management-beginners`} style={{ color: '#8a6a22' }}>Futures trading for beginners: risk management first</a>.
           </Text>
         ) : null}
         <Text style={text}>Not interested? Use the unsubscribe link below and we will stop.</Text>
@@ -47,26 +51,32 @@ const FreeEmail = ({ name, siteUrl }: Props) => (
   </Html>
 )
 
-const ApplicantEmail = ({ name, siteUrl }: Props) => (
+const ApplicantEmail = ({ name, siteUrl, bookingUrl }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Last check-in before we close your file.</Preview>
+    <Preview>A quick check-in, with no pressure.</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Heading style={h1}>{name ? `${name} — last check-in.` : 'Last check-in.'}</Heading>
+        <Heading style={h1}>{name ? `${name}, a quick check-in.` : 'A quick check-in.'}</Heading>
         <Text style={text}>
-          It's been a week since you asked about Sweep Capital Group. We're closing your file
-          unless you want to move forward. The $1,000 Edge tier is the fastest way in.
+          It has been about a week since you asked about Sweep Capital Group. If you still have
+          questions about which option fits, the free 15-minute call is the easiest way to get
+          straight answers. No pressure, and "neither, not yet" is a fine outcome.
         </Text>
         {siteUrl ? (
           <Section style={{ textAlign: 'center' as const, margin: '28px 0' }}>
-            <Button href={siteUrl} style={btn}>Enroll now</Button>
+            <Button href={bookingUrl ?? `${siteUrl}/call`} style={btn}>Book a free 15-min call</Button>
           </Section>
         ) : null}
+        {siteUrl ? (
+          <Text style={text}>
+            Not ready to talk? The free <a href={`${siteUrl}/playbook`} style={{ color: '#8a6a22' }}>Session Sweep Playbook</a> writes out the full framework (Session Sweep, the 5–15 Gap, Power of 3).
+          </Text>
+        ) : null}
         <Text style={text}>
-          No hard feelings if the timing isn't right. Use the unsubscribe link below and we'll leave you alone.
+          If the timing isn't right, use the unsubscribe link below and we'll stop.
         </Text>
-        <Text style={small}>Educational content. Not financial advice.</Text>
+        <Text style={small}>{RISK_LINE}</Text>
       </Container>
     </Body>
   </Html>
@@ -77,7 +87,7 @@ const Email = (props: Props) => (isFreeDownloadTier(props.tier) ? <FreeEmail {..
 export const template = {
   component: Email,
   subject: (data: Record<string, any>) =>
-    isFreeDownloadTier(data?.tier) ? 'Three places new futures traders get stuck' : 'Last check-in from Sweep Capital Group',
+    isFreeDownloadTier(data?.tier) ? 'Three places newer futures traders get stuck' : 'A quick check-in from Sweep Capital Group',
   displayName: 'Nurture · Day 7',
   previewData: { name: 'Sam', siteUrl: 'https://sweepcapitalgroup.com', tier: 'Free Playbook' },
 } satisfies TemplateEntry
