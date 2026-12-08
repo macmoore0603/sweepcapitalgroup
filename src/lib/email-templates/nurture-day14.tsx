@@ -1,9 +1,46 @@
 import { Body, Button, Container, Head, Heading, Html, Preview, Section, Text } from '@react-email/components'
 import type { TemplateEntry } from './registry'
+import { RISK_LINE, isFreeDownloadTier } from './nurture-shared'
 
-interface Props { name?: string; siteUrl?: string }
+interface Props { name?: string; siteUrl?: string; tier?: string }
 
-const Email = ({ name, siteUrl }: Props) => (
+const FreeEmail = ({ name, siteUrl }: Props) => (
+  <Html lang="en" dir="ltr">
+    <Head />
+    <Preview>One question, then I'll step back.</Preview>
+    <Body style={main}>
+      <Container style={container}>
+        <Heading style={h1}>{name ? `${name}, one question.` : 'One question.'}</Heading>
+        <Text style={text}>
+          Two weeks ago you downloaded one of our free resources. This is the last note in this
+          series, so here is a direct question: what is the hardest part of trading futures for you
+          right now? If you want a second opinion, bring it to the free 15-minute call.
+        </Text>
+        <Text style={text}>
+          If you would rather have a structured path, The Course is $1,000, one-time, and covers the
+          Session Sweep method and risk rules. Details are on the mentorship page, and the call is
+          a no-obligation way to ask questions first.
+        </Text>
+        {siteUrl ? (
+          <Section style={{ textAlign: 'center' as const, margin: '28px 0' }}>
+            <Button href={`${siteUrl}/call`} style={btn}>Book a free 15-min call</Button>
+          </Section>
+        ) : null}
+        {siteUrl ? (
+          <Text style={text}>
+            Or see <a href={`${siteUrl}/mentorship`} style={{ color: '#8a6a22' }}>The Course details</a>.
+          </Text>
+        ) : null}
+        <Text style={text}>
+          Either way, thanks for reading. You can unsubscribe with the link below at any time.
+        </Text>
+        <Text style={small}>{RISK_LINE}</Text>
+      </Container>
+    </Body>
+  </Html>
+)
+
+const ApplicantEmail = ({ name, siteUrl }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>Final note — then we'll close your file for good.</Preview>
@@ -24,8 +61,8 @@ const Email = ({ name, siteUrl }: Props) => (
           </Section>
         ) : null}
         <Text style={text}>
-          Whatever you decide, thanks for your time. Reply "stop" any time and we'll remove you
-          immediately.
+          Whatever you decide, thanks for your time. Use the unsubscribe link below any time and
+          we'll remove you immediately.
         </Text>
         <Text style={small}>Educational content. Not financial advice.</Text>
       </Container>
@@ -33,11 +70,14 @@ const Email = ({ name, siteUrl }: Props) => (
   </Html>
 )
 
+const Email = (props: Props) => (isFreeDownloadTier(props.tier) ? <FreeEmail {...props} /> : <ApplicantEmail {...props} />)
+
 export const template = {
   component: Email,
-  subject: 'Closing your file — final note from Sweep Capital Group',
+  subject: (data: Record<string, any>) =>
+    isFreeDownloadTier(data?.tier) ? 'One question before I step back' : 'Closing your file — final note from Sweep Capital Group',
   displayName: 'Nurture · Day 14',
-  previewData: { name: 'Sam', siteUrl: 'https://sweepcapitalgroup.com/mentorship' },
+  previewData: { name: 'Sam', siteUrl: 'https://sweepcapitalgroup.com', tier: 'Free Playbook' },
 } satisfies TemplateEntry
 
 const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
