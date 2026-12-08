@@ -13,6 +13,10 @@ import {
 import type { TemplateEntry } from './registry'
 
 const SITE_NAME = 'Sweep Capital Group'
+// Must match the tier string /call sends to lead-submit (src/routes/call.tsx).
+export const FREE_CALL_TIER = 'Free 15-min call'
+const RISK_LINE =
+  'Educational content only, not financial advice. Futures trading involves substantial risk of loss, you can lose more than your initial deposit, and it is not suitable for every investor. Past performance does not guarantee future results.'
 
 interface LeadConfirmationProps {
   name?: string
@@ -21,7 +25,54 @@ interface LeadConfirmationProps {
   referralUrl?: string
 }
 
-const LeadConfirmationEmail = ({ name, tier, bookingUrl, referralUrl }: LeadConfirmationProps) => (
+/** /call leads asked for a free, no-obligation call. No payment or enrollment language. */
+const FreeCallEmail = ({ name, bookingUrl }: LeadConfirmationProps) => (
+  <Html lang="en" dir="ltr">
+    <Head />
+    <Preview>Your free 15-minute call: pick a time that works.</Preview>
+    <Body style={main}>
+      <Container style={container}>
+        <Heading style={h1}>
+          {name ? `Thanks, ${name}.` : 'Thanks for asking about a call.'}
+        </Heading>
+        <Text style={text}>
+          You asked for a call with {SITE_NAME}. It's 15 minutes, it's free, and there's no
+          obligation. We'll talk about where you are with futures and whether The Course or
+          Course + Coaching makes sense, if either does. No results are promised.
+        </Text>
+        <Text style={text}>
+          If you already picked a time on the booking page, you're set. If not, use the link
+          below. It's personal to you, so there's no login.
+        </Text>
+
+        {bookingUrl ? (
+          <Section style={ctaSection}>
+            <Text style={ctaLabel}>Free call</Text>
+            <Heading as="h2" style={ctaHeading}>
+              Pick a time
+            </Heading>
+            <Button href={bookingUrl} style={button}>
+              Pick a time →
+            </Button>
+            <Text style={smallMuted}>
+              Or paste this link into your browser:
+              <br />
+              {bookingUrl}
+            </Text>
+          </Section>
+        ) : null}
+
+        <Text style={footer}>
+          Bring any questions to the call. This address does not receive replies.
+          <br />— The {SITE_NAME} Team
+        </Text>
+        <Text style={smallMuted}>{RISK_LINE}</Text>
+      </Container>
+    </Body>
+  </Html>
+)
+
+const ApplicantEmail = ({ name, tier, bookingUrl, referralUrl }: LeadConfirmationProps) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>Pick a time for your onboarding call — takes 30 seconds.</Preview>
@@ -32,7 +83,7 @@ const LeadConfirmationEmail = ({ name, tier, bookingUrl, referralUrl }: LeadConf
         </Heading>
         <Text style={text}>
           We received your inquiry at {SITE_NAME}. Before we can confirm details and
-          arrange payment, please book a 30-minute onboarding call so we can review
+          arrange payment, please book a 15-minute onboarding call so we can review
           your goals and walk you through the program.
         </Text>
 
@@ -87,20 +138,26 @@ const LeadConfirmationEmail = ({ name, tier, bookingUrl, referralUrl }: LeadConf
         ) : null}
 
         <Text style={footer}>
-          Reply directly to this email if you have any questions.
+          Bring any questions to the call. This address does not receive replies.
           <br />— The {SITE_NAME} Team
         </Text>
+        <Text style={smallMuted}>{RISK_LINE}</Text>
       </Container>
     </Body>
   </Html>
 )
 
+const LeadConfirmationEmail = (props: LeadConfirmationProps) =>
+  props.tier === FREE_CALL_TIER ? <FreeCallEmail {...props} /> : <ApplicantEmail {...props} />
+
 export const template = {
   component: LeadConfirmationEmail,
   subject: (data: Record<string, any>) =>
-    data?.tier
-      ? `Book your onboarding call — ${data.tier}`
-      : 'Book your onboarding call',
+    data?.tier === FREE_CALL_TIER
+      ? 'Your free 15-minute call: pick a time'
+      : data?.tier
+        ? `Book your onboarding call — ${data.tier}`
+        : 'Book your onboarding call',
   displayName: 'Lead confirmation',
   previewData: {
     name: 'Jane Doe',

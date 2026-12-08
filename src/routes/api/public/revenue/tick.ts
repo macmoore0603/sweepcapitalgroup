@@ -92,16 +92,30 @@ async function processNurture(offsets: number[]) {
     .lt('next_send_at', now)
     .lt('step', maxStep + 1)
     .limit(25)
+  // Personal booking links: /book?lead=&token= opens the scheduler directly, so a nurture reader
+  // doesn't refill the /call form (and create a duplicate lead). Rows without a lead fall back to /call.
+  const leadIds = (rows ?? []).map((r: any) => r.lead_id).filter(Boolean)
+  const tokens = new Map<string, string>()
+  if (leadIds.length) {
+    const { data: leadRows, error: tokenError } = await supabase
+      .from('leads')
+      .select('id, booking_token')
+      .in('id', leadIds)
+    if (tokenError) console.error('nurture booking-token lookup failed', { error: tokenError })
+    for (const l of leadRows ?? []) if (l.booking_token) tokens.set(l.id, l.booking_token)
+  }
   let sent = 0
   for (const s of rows ?? []) {
     const nextStep = s.step + 1
+    const token = s.lead_id ? tokens.get(s.lead_id) : undefined
+    const bookingUrl = token ? `${SITE_URL}/book?lead=${s.lead_id}&token=${token}` : undefined
     const templates = ['nurture-day3', 'nurture-day7', 'nurture-day14']
     const template = nextStep <= maxStep ? templates[nextStep - 1] : null
     if (template) {
       const r = await enqueueTemplateEmail({
         templateName: template,
         recipientEmail: s.email,
-        data: { name: s.name, siteUrl: SITE_URL },
+        data: { name: s.name, siteUrl: SITE_URL, tier: s.tier, bookingUrl },
         idempotencyKey: `nurture-${s.id}-${nextStep}`,
         label: template,
       })
@@ -198,7 +212,8 @@ async function processCallReminders() {
 
 // Free-download opt-ins (stored in leads.capital_size) never applied for a program,
 // so the "your onboarding call is still unbooked" nudge doesn't fit them.
-const FREE_DOWNLOAD_TIERS = ['Free Playbook', 'ORB Checklist', 'Prop Firm Checklist']
+// Keep in sync with FREE_DOWNLOAD_TIERS in src/lib/email-templates/nurture-shared.ts.
+const FREE_DOWNLOAD_TIERS = ['Free Playbook', 'ORB Checklist', 'Prop Firm Checklist', 'Trade Journal']
 
 async function processBookingNudges() {
   const supabase: any = serverSupabase()

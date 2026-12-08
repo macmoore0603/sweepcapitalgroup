@@ -3,14 +3,15 @@ import type { TemplateEntry } from './registry'
 
 interface Props { name?: string; siteUrl?: string; bookingUrl?: string; referralUrl?: string }
 
-const Email = ({ name, siteUrl, bookingUrl, referralUrl }: Props) => (
+// Free opt-ins store the email prefix as `name`, so this greeting never uses it.
+const Email = ({ siteUrl, bookingUrl, referralUrl }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>Your Session Sweep Playbook — three setups, one framework</Preview>
     <Body style={main}>
       <Container style={container}>
         <Heading style={h1}>The Session Sweep Playbook</Heading>
-        <Text style={text}>{name ? `${name},` : 'Hey,'} here it is — the entire framework we trade, in three parts.</Text>
+        <Text style={text}>Hey, here it is — the entire framework we trade, in three parts.</Text>
 
         <Section style={card}>
           <Text style={h2}>1 · Session Sweep</Text>
@@ -38,8 +39,8 @@ const Email = ({ name, siteUrl, bookingUrl, referralUrl }: Props) => (
         </Section>
 
         <Text style={text}>
-          Keep it simple: one sweep, one gap, one direction per session. Most losing weeks come from
-          taking the second and third idea after the first already paid.
+          Keep it simple: one sweep, one gap, one direction per session. Our written rule is to
+          stand aside after that first idea, even if another setup appears.
         </Text>
 
         <Text style={text}>

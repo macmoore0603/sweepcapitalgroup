@@ -84,7 +84,7 @@ export function CallScheduler({
           {isReschedule ? "Reschedule Call" : "Step 02 — Book Introductory Call"}
         </div>
         <h3 className="text-2xl md:text-3xl font-extrabold tracking-tight uppercase">
-          {isReschedule ? "Pick a new window" : "Select a 30-minute window"}
+          {isReschedule ? "Pick a new window" : "Pick a time for your 15-minute call"}
         </h3>
         {isReschedule && currentSlot && (
           <p className="font-mono text-[11px] text-muted-foreground tracking-wider">
@@ -97,7 +97,7 @@ export function CallScheduler({
         )}
         {!isReschedule && (
           <p className="font-mono text-[11px] text-muted-foreground tracking-wider">
-            Times shown in your local timezone. Recorded & encrypted.
+            Times are shown in your local timezone.
           </p>
         )}
       </div>
