@@ -7,3 +7,12 @@ export const isFreeDownloadTier = (tier?: string) => !!tier && FREE_DOWNLOAD_TIE
 
 export const RISK_LINE =
   'Educational content only, not financial advice. Futures trading involves substantial risk of loss, you can lose more than your initial deposit, and it is not suitable for every investor. Past performance does not guarantee future results.'
+
+/** Greeting name only when it is a real name. Playbook opt-ins store the email prefix as full_name, so drop it then. */
+export const safeGreetingName = (fullName?: string | null, email?: string | null): string | undefined => {
+  const n = (fullName ?? '').trim()
+  if (!n || n.includes('@')) return undefined
+  const local = (email ?? '').split('@')[0]?.trim().toLowerCase()
+  if (local && n.toLowerCase() === local) return undefined
+  return n
+}
