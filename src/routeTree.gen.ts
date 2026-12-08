@@ -52,7 +52,9 @@ import { Route as RefCodeRouteImport } from './routes/ref.$code'
 import { Route as SocialFileRouteImport } from './routes/social.$file'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as ApiPublicCalendarInviteRouteImport } from './routes/api/public/calendar-invite'
 import { Route as ApiPublicLeadSubmitRouteImport } from './routes/api/public/lead-submit'
+import { Route as ApiPublicScheduleCallRouteImport } from './routes/api/public/schedule-call'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as ApiPublicInboundReplyRouteImport } from './routes/api/public/inbound/reply'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
@@ -293,9 +295,19 @@ const Char91DotmcpChar93InvokeToolToolRoute =
     path: '/.mcp/invoke-tool/$tool',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicCalendarInviteRoute = ApiPublicCalendarInviteRouteImport.update({
+  id: '/api/public/calendar-invite',
+  path: '/api/public/calendar-invite',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicLeadSubmitRoute = ApiPublicLeadSubmitRouteImport.update({
   id: '/api/public/lead-submit',
   path: '/api/public/lead-submit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicScheduleCallRoute = ApiPublicScheduleCallRouteImport.update({
+  id: '/api/public/schedule-call',
+  path: '/api/public/schedule-call',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
@@ -398,7 +410,9 @@ export interface FileRoutesByFullPath {
   '/learn/': typeof LearnIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/calendar-invite': typeof ApiPublicCalendarInviteRoute
   '/api/public/lead-submit': typeof ApiPublicLeadSubmitRoute
+  '/api/public/schedule-call': typeof ApiPublicScheduleCallRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/inbound/reply': typeof ApiPublicInboundReplyRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -454,7 +468,9 @@ export interface FileRoutesByTo {
   '/learn': typeof LearnIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/calendar-invite': typeof ApiPublicCalendarInviteRoute
   '/api/public/lead-submit': typeof ApiPublicLeadSubmitRoute
+  '/api/public/schedule-call': typeof ApiPublicScheduleCallRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/inbound/reply': typeof ApiPublicInboundReplyRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -511,7 +527,9 @@ export interface FileRoutesById {
   '/learn/': typeof LearnIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/calendar-invite': typeof ApiPublicCalendarInviteRoute
   '/api/public/lead-submit': typeof ApiPublicLeadSubmitRoute
+  '/api/public/schedule-call': typeof ApiPublicScheduleCallRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/api/public/inbound/reply': typeof ApiPublicInboundReplyRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
@@ -569,7 +587,9 @@ export interface FileRouteTypes {
     | '/learn/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/calendar-invite'
     | '/api/public/lead-submit'
+    | '/api/public/schedule-call'
     | '/lovable/email/suppression'
     | '/api/public/inbound/reply'
     | '/api/public/payments/webhook'
@@ -625,7 +645,9 @@ export interface FileRouteTypes {
     | '/learn'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/calendar-invite'
     | '/api/public/lead-submit'
+    | '/api/public/schedule-call'
     | '/lovable/email/suppression'
     | '/api/public/inbound/reply'
     | '/api/public/payments/webhook'
@@ -681,7 +703,9 @@ export interface FileRouteTypes {
     | '/learn/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/calendar-invite'
     | '/api/public/lead-submit'
+    | '/api/public/schedule-call'
     | '/lovable/email/suppression'
     | '/api/public/inbound/reply'
     | '/api/public/payments/webhook'
@@ -738,7 +762,9 @@ export interface RootRouteChildren {
   LearnIndexRoute: typeof LearnIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiPublicCalendarInviteRoute: typeof ApiPublicCalendarInviteRoute
   ApiPublicLeadSubmitRoute: typeof ApiPublicLeadSubmitRoute
+  ApiPublicScheduleCallRoute: typeof ApiPublicScheduleCallRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicInboundReplyRoute: typeof ApiPublicInboundReplyRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
@@ -1054,11 +1080,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/calendar-invite': {
+      id: '/api/public/calendar-invite'
+      path: '/api/public/calendar-invite'
+      fullPath: '/api/public/calendar-invite'
+      preLoaderRoute: typeof ApiPublicCalendarInviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/lead-submit': {
       id: '/api/public/lead-submit'
       path: '/api/public/lead-submit'
       fullPath: '/api/public/lead-submit'
       preLoaderRoute: typeof ApiPublicLeadSubmitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/schedule-call': {
+      id: '/api/public/schedule-call'
+      path: '/api/public/schedule-call'
+      fullPath: '/api/public/schedule-call'
+      preLoaderRoute: typeof ApiPublicScheduleCallRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lovable/email/suppression': {
@@ -1187,7 +1227,9 @@ const rootRouteChildren: RootRouteChildren = {
   LearnIndexRoute: LearnIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiPublicCalendarInviteRoute: ApiPublicCalendarInviteRoute,
   ApiPublicLeadSubmitRoute: ApiPublicLeadSubmitRoute,
+  ApiPublicScheduleCallRoute: ApiPublicScheduleCallRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicInboundReplyRoute: ApiPublicInboundReplyRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,

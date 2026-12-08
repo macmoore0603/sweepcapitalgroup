@@ -1,6 +1,40 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+
+type ScheduleAction = "book" | "reschedule" | "cancel";
+
+async function postSchedule(body: {
+  leadId: string;
+  token: string;
+  action: ScheduleAction;
+  slot?: string;
+}): Promise<{ ok: boolean; error?: string; join_configured?: boolean }> {
+  const res = await fetch("/api/public/schedule-call", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const json = (await res.json().catch(() => null)) as
+    | { ok?: boolean; error?: string; join_configured?: boolean }
+    | null;
+  if (!res.ok || !json?.ok) {
+    return { ok: false, error: json?.error ?? "update_failed" };
+  }
+  return { ok: true, join_configured: json.join_configured };
+}
+
+function bookingErrorMessage(action: ScheduleAction, error?: string): string {
+  if (error === "slot_taken") return "That time was just taken. Please pick another slot.";
+  if (error === "invalid_slot" || error === "already_passed") {
+    return action === "reschedule"
+      ? "Could not reschedule. The call may have already passed."
+      : "That time is no longer available. Please pick another slot.";
+  }
+  if (error === "already_booked") return "This call is already booked. Refresh to see your time, or reschedule.";
+  if (action === "cancel") return "Could not cancel. The call may have already passed.";
+  if (action === "reschedule") return "Could not reschedule. The call may have already passed.";
+  return "Could not book that slot. It may already be taken or your link has expired.";
+}
 
 export function generateSlots(): Date[] {
   const slots: Date[] = [];
@@ -56,22 +90,18 @@ export function CallScheduler({
 
   const handleBook = async (slot: Date) => {
     setBooking(slot.toISOString());
-    const rpcName = isReschedule ? "reschedule_lead_call" : "schedule_lead_call";
-    const { data, error } = await supabase.rpc(rpcName, {
-      _lead_id: leadId,
-      _token: bookingToken,
-      _slot: slot.toISOString(),
+    const result = await postSchedule({
+      leadId,
+      token: bookingToken,
+      action: isReschedule ? "reschedule" : "book",
+      slot: slot.toISOString(),
     });
     setBooking(null);
-    if (error || !data) {
-      toast.error(
-        isReschedule
-          ? "Could not reschedule. The call may have already passed."
-          : "Could not book that slot. It may already be taken or your link has expired.",
-      );
+    if (!result.ok) {
+      toast.error(bookingErrorMessage(isReschedule ? "reschedule" : "book", result.error));
       return;
     }
-    toast.success(isReschedule ? "Call rescheduled." : "Call confirmed. Calendar invite incoming.");
+    toast.success(isReschedule ? "Call rescheduled. A confirmation email is on its way." : "Call confirmed. A confirmation email is on its way.");
     onScheduled(slot);
   };
 
@@ -97,7 +127,7 @@ export function CallScheduler({
         )}
         {!isReschedule && (
           <p className="font-mono text-[11px] text-muted-foreground tracking-wider">
-            Times are shown in your local timezone.
+            Times are shown in your local timezone. Each slot is 15 minutes.
           </p>
         )}
       </div>
@@ -182,14 +212,14 @@ export function SchedulingConfirmation({
   const handleCancel = async () => {
     if (!confirm("Cancel your scheduled call? You'll need to pick a new time.")) return;
     setCancelling(true);
-    const { data, error } = await supabase.rpc("reschedule_lead_call", {
-      _lead_id: leadId,
-      _token: bookingToken,
-      _slot: null as unknown as string,
+    const result = await postSchedule({
+      leadId,
+      token: bookingToken,
+      action: "cancel",
     });
     setCancelling(false);
-    if (error || !data) {
-      toast.error("Could not cancel. The call may have already passed.");
+    if (!result.ok) {
+      toast.error(bookingErrorMessage("cancel", result.error));
       return;
     }
     toast.success("Call cancelled.");
@@ -214,7 +244,7 @@ export function SchedulingConfirmation({
         </div>
       </div>
       <p className="font-mono text-[11px] text-muted-foreground tracking-wider leading-relaxed">
-        A calendar invitation with secure dial-in credentials will be dispatched to your inbox shortly.
+        A confirmation email with the time, how to join, and a calendar file is on its way to the inbox you gave us.
       </p>
       <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-accent/20">
         <button
