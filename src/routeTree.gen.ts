@@ -25,6 +25,7 @@ import { Route as OrbChecklistRouteImport } from './routes/orb-checklist'
 import { Route as PlaybookRouteImport } from './routes/playbook'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReferRouteImport } from './routes/refer'
+import { Route as RiskCalculatorRouteImport } from './routes/risk-calculator'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
@@ -141,6 +142,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const ReferRoute = ReferRouteImport.update({
   id: '/refer',
   path: '/refer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RiskCalculatorRoute = RiskCalculatorRouteImport.update({
+  id: '/risk-calculator',
+  path: '/risk-calculator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -365,6 +371,7 @@ export interface FileRoutesByFullPath {
   '/playbook': typeof PlaybookRoute
   '/privacy': typeof PrivacyRoute
   '/refer': typeof ReferRoute
+  '/risk-calculator': typeof RiskCalculatorRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -420,6 +427,7 @@ export interface FileRoutesByTo {
   '/playbook': typeof PlaybookRoute
   '/privacy': typeof PrivacyRoute
   '/refer': typeof ReferRoute
+  '/risk-calculator': typeof RiskCalculatorRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -476,6 +484,7 @@ export interface FileRoutesById {
   '/playbook': typeof PlaybookRoute
   '/privacy': typeof PrivacyRoute
   '/refer': typeof ReferRoute
+  '/risk-calculator': typeof RiskCalculatorRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -533,6 +542,7 @@ export interface FileRouteTypes {
     | '/playbook'
     | '/privacy'
     | '/refer'
+    | '/risk-calculator'
     | '/sitemap.xml'
     | '/terms'
     | '/unsubscribe'
@@ -588,6 +598,7 @@ export interface FileRouteTypes {
     | '/playbook'
     | '/privacy'
     | '/refer'
+    | '/risk-calculator'
     | '/sitemap.xml'
     | '/terms'
     | '/unsubscribe'
@@ -643,6 +654,7 @@ export interface FileRouteTypes {
     | '/playbook'
     | '/privacy'
     | '/refer'
+    | '/risk-calculator'
     | '/sitemap.xml'
     | '/terms'
     | '/unsubscribe'
@@ -699,6 +711,7 @@ export interface RootRouteChildren {
   PlaybookRoute: typeof PlaybookRoute
   PrivacyRoute: typeof PrivacyRoute
   ReferRoute: typeof ReferRoute
+  RiskCalculatorRoute: typeof RiskCalculatorRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
@@ -850,6 +863,13 @@ declare module '@tanstack/react-router' {
       path: '/refer'
       fullPath: '/refer'
       preLoaderRoute: typeof ReferRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/risk-calculator': {
+      id: '/risk-calculator'
+      path: '/risk-calculator'
+      fullPath: '/risk-calculator'
+      preLoaderRoute: typeof RiskCalculatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -1131,6 +1151,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlaybookRoute: PlaybookRoute,
   PrivacyRoute: PrivacyRoute,
   ReferRoute: ReferRoute,
+  RiskCalculatorRoute: RiskCalculatorRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   UnsubscribeRoute: UnsubscribeRoute,
