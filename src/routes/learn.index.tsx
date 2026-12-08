@@ -51,6 +51,10 @@ function LearnIndexPage() {
               Start free: get the Session Sweep Playbook
             </span>
             <OptInForm placement="learn-index" buttonLabel="Send me the playbook" />
+            <p className="text-xs text-muted-foreground text-pretty">
+              No spam. Education, not financial advice. Futures trading involves substantial risk of loss, and you
+              can lose more than your initial deposit.
+            </p>
           </div>
         </div>
       </header>

@@ -25,10 +25,12 @@ import { template as playbookGuide } from './playbook-guide'
 import { template as magnetDelivery } from './magnet-delivery'
 import { template as referralReward } from './referral-reward'
 import { template as callReminder } from './call-reminder'
+import { template as bookingConfirmation } from './booking-confirmation'
 import { template as bookingNudge } from './booking-nudge'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'call-reminder': callReminder,
+  'booking-confirmation': bookingConfirmation,
   'booking-nudge': bookingNudge,
   'lead-confirmation': leadConfirmation,
   'purchase-confirmation': purchaseConfirmation,

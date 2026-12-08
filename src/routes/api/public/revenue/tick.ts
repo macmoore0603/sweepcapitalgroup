@@ -1,5 +1,8 @@
+import { safeGreetingName } from '@/lib/email-templates/nurture-shared'
 import { createFileRoute } from '@tanstack/react-router'
 import { enqueueTemplateEmail, serverSupabase } from '@/lib/email/send.server'
+import { joinSummaryForEmail } from '@/lib/call-join'
+import { bookPageUrl, icsDownloadUrl } from '@/lib/calendar-invite'
 
 const SITE_URL = 'https://sweepcapitalgroup.com'
 const DEFAULT_OFFSETS = [3, 7]
@@ -184,7 +187,7 @@ async function processCallReminders() {
   const to = new Date(now + 25 * 60 * 60 * 1000).toISOString()
   const { data: rows } = await supabase
     .from('leads')
-    .select('id, full_name, email, scheduled_at, reminder_sent_at')
+    .select('id, full_name, email, booking_token, scheduled_at, reminder_sent_at')
     .not('scheduled_at', 'is', null)
     .gte('scheduled_at', from)
     .lte('scheduled_at', to)
@@ -198,7 +201,21 @@ async function processCallReminders() {
     const r = await enqueueTemplateEmail({
       templateName: 'call-reminder',
       recipientEmail: lead.email,
-      data: { name: lead.full_name, callTime, rescheduleUrl: `${SITE_URL}/book` },
+      data: (() => {
+        const join = joinSummaryForEmail()
+        const rescheduleUrl = lead.booking_token
+          ? bookPageUrl(lead.id, lead.booking_token)
+          : `${SITE_URL}/call`
+        const icsUrl = lead.booking_token ? icsDownloadUrl(lead.id, lead.booking_token) : undefined
+        return {
+          name: safeGreetingName(lead.full_name, lead.email),
+          callTime,
+          joinLine: join.line,
+          joinHref: join.href,
+          icsUrl,
+          rescheduleUrl,
+        }
+      })(),
       idempotencyKey: `call-reminder-${lead.id}`,
       label: 'call-reminder',
     })
