@@ -20,7 +20,7 @@ export async function callAI(messages: ChatMessage[], opts: CallAIOptions = {}):
     ? "https://integrate.api.nvidia.com/v1/chat/completions"
     : "https://ai.gateway.lovable.dev/v1/chat/completions";
   const model =
-    opts.model ?? (useNvidia ? "meta/llama-3.1-70b-instruct" : "google/gemini-2.5-flash");
+    opts.model ?? (useNvidia ? "nvidia/nemotron-3.5-bolt-e4b" : "google/gemini-2.5-flash");
 
   const res = await fetch(url, {
     method: "POST",
